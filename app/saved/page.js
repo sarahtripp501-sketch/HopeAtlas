@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Trash2, Building2, FlaskConical, HandCoins } from "lucide-react";
 import { supabase, getOrCreateSessionId, unsaveOrg } from "../../lib/supabase";
+import { theme, skyGradient, fonts } from "../../lib/theme";
 
 export default function SavedPage() {
   const [tab, setTab] = useState("orgs");
@@ -74,7 +75,7 @@ export default function SavedPage() {
         <div style={styles.list}>
           {orgs.length === 0 && (
             <p style={styles.empty}>
-              No saved organizations yet. Tap the star on any organization in{" "}
+                           No saved organizations yet. Tap the heart on any organization in{" "}
               <a href="/resources" style={styles.link}>Resources</a> to save it here.
             </p>
           )}
@@ -89,7 +90,7 @@ export default function SavedPage() {
                 </a>
               </div>
               <button style={styles.iconButton} onClick={() => handleRemoveOrg(o.url)}>
-                <Trash2 size={14} />
+                               <Trash2 size={16} />
               </button>
             </div>
           ))}
@@ -116,7 +117,7 @@ export default function SavedPage() {
                 {t.match_reason && <div style={styles.cardSubtitle}>{t.match_reason}</div>}
               </div>
               <button style={styles.iconButton} onClick={() => handleRemoveTrial(t.id)}>
-                <Trash2 size={14} />
+                                <Trash2 size={16} />
               </button>
             </div>
           ))}
@@ -143,7 +144,7 @@ export default function SavedPage() {
                 {g.desc && <div style={styles.cardSubtitle}>{g.desc}</div>}
               </div>
               <button style={styles.iconButton} onClick={() => handleRemoveGrant(g.id)}>
-                <Trash2 size={14} />
+                                <Trash2 size={16} />
               </button>
             </div>
           ))}
@@ -152,53 +153,80 @@ export default function SavedPage() {
     </div>
   );
 }
-
 const styles = {
-  page: { padding: "16px", paddingBottom: "80px", maxWidth: "600px", margin: "0 auto" },
-  heading: { fontSize: "20px", fontWeight: 700, marginBottom: "4px" },
-  subheading: { fontSize: "13px", color: "#6E726A", marginBottom: "18px" },
-  tabs: { display: "flex", gap: "6px", marginBottom: "18px", flexWrap: "wrap" },
+  page: {
+    minHeight: "100vh",
+    background: skyGradient,
+    backgroundAttachment: "fixed",
+    padding: "20px 16px",
+    paddingBottom: "120px", // clears the fixed tab bar
+    maxWidth: "600px",
+    margin: "0 auto",
+    fontFamily: fonts.body,
+    color: theme.navy,
+  },
+  heading: {
+    fontFamily: fonts.heading,
+    fontSize: "28px",
+    fontWeight: 600,
+    color: theme.navy,
+    margin: "0 0 6px",
+  },
+  subheading: { fontSize: "14px", color: theme.muted, marginBottom: "18px" },
+  tabs: { display: "flex", gap: "8px", marginBottom: "18px", flexWrap: "wrap" },
   tab: {
-    padding: "6px 12px",
-    borderRadius: "20px",
-    border: "1px solid #E1DDD2",
-    background: "#fff",
-    fontSize: "12.5px",
+    padding: "8px 14px",
+    borderRadius: "999px",
+    border: `1.5px solid ${theme.navy}`,
+    background: "#FFFFFF",
+    fontSize: "13px",
     fontWeight: 600,
     cursor: "pointer",
-    color: "#6E726A",
+    color: theme.navy,
+    fontFamily: "inherit",
   },
-  tabActive: { background: "#111", color: "#fff", border: "1px solid #111" },
-  empty: { color: "#999", fontSize: "13.5px", textAlign: "center", marginTop: "20px", lineHeight: 1.6 },
-  link: { color: "#3F628F", fontWeight: 600 },
+  tabActive: { background: theme.navy, color: "#FFFFFF", border: `1.5px solid ${theme.navy}` },
+  empty: { color: theme.muted, fontSize: "14px", textAlign: "center", marginTop: "20px", lineHeight: 1.6 },
+  link: { color: theme.slate, fontWeight: 600, textDecoration: "underline" },
   list: { display: "flex", flexDirection: "column", gap: "10px" },
   card: {
-    border: "1px solid #E1DDD2",
-    borderRadius: "10px",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "16px",
     padding: "12px 14px",
     display: "flex",
     alignItems: "flex-start",
-    gap: "10px",
-    background: "#FCFBF8",
+    gap: "12px",
+    background: "#FFFFFF",
   },
   iconBox: {
-    width: "30px",
-    height: "30px",
-    borderRadius: "8px",
-    background: "#F5F2EA",
+    width: "36px",
+    height: "36px",
+    borderRadius: "12px",
+    background: theme.navy,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    color: "#2C5F55",
+    color: theme.gold,
     flexShrink: 0,
   },
-  cardLink: { fontSize: "13.5px", fontWeight: 600, color: "#3F628F", textDecoration: "none" },
-  cardSubtitle: { fontSize: "12px", color: "#6E726A", marginTop: "3px" },
+  cardLink: {
+    fontFamily: fonts.heading,
+    fontSize: "16px",
+    fontWeight: 600,
+    color: theme.navy,
+    textDecoration: "underline",
+  },
+  cardSubtitle: { fontSize: "13px", color: theme.muted, marginTop: "3px", lineHeight: 1.45 },
   iconButton: {
-    background: "#fff",
-    border: "1px solid #E1DDD2",
-    borderRadius: "6px",
-    padding: "5px 7px",
+    background: "#FFFFFF",
+    border: `1px solid ${theme.mountain}`,
+    borderRadius: "10px",
+    width: "40px",
+    height: "40px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    color: theme.navy,
     cursor: "pointer",
     flexShrink: 0,
   },

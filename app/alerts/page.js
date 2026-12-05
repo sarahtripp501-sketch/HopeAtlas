@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Clock } from "lucide-react";
 import { supabase, getOrCreateSessionId, getProfile } from "../../lib/supabase";
+import { theme, skyGradient, fonts } from "../../lib/theme";
 
 export default function AlertsPage() {
   const [loading, setLoading] = useState(true);
@@ -111,13 +112,14 @@ export default function AlertsPage() {
         <div style={styles.prefsTitle}>Notification preferences</div>
 
         <label style={styles.prefsRow}>
-          <input type="checkbox" checked={notifyEmail} onChange={toggleNotifyEmail} disabled={prefsSaving} />
+                    <input type="checkbox" style={styles.checkbox} checked={notifyEmail} onChange={toggleNotifyEmail} disabled={prefsSaving} />
           Email notifications
         </label>
 
         <label style={{ ...styles.prefsRow, opacity: hasPhone ? 1 : 0.5 }}>
-          <input
+                   <input
             type="checkbox"
+            style={styles.checkbox}
             checked={notifyText}
             onChange={toggleNotifyText}
             disabled={prefsSaving || !hasPhone}
@@ -149,7 +151,7 @@ export default function AlertsPage() {
       {!loading && followUps.length > 0 && (
         <div style={styles.section}>
           <div style={styles.sectionHeader}>
-            <Clock size={16} style={{ marginRight: "8px" }} />
+                        <Clock size={18} color={theme.slate} style={{ marginRight: "8px" }} />
             <span style={styles.sectionLabel}>Follow-up reminders</span>
           </div>
           <div style={styles.list}>
@@ -179,57 +181,81 @@ export default function AlertsPage() {
     </div>
   );
 }
-
 const styles = {
-  page: { padding: "16px", paddingBottom: "80px", maxWidth: "600px", margin: "0 auto" },
-  heading: { fontSize: "20px", fontWeight: 700, marginBottom: "4px" },
-  subheading: { fontSize: "13px", color: "#6E726A", marginBottom: "20px" },
+  page: {
+    minHeight: "100vh",
+    background: skyGradient,
+    backgroundAttachment: "fixed",
+    padding: "20px 16px",
+    paddingBottom: "120px", // clears the fixed tab bar
+    maxWidth: "600px",
+    margin: "0 auto",
+    fontFamily: fonts.body,
+    color: theme.navy,
+  },
+  heading: {
+    fontFamily: fonts.heading,
+    fontSize: "28px",
+    fontWeight: 600,
+    color: theme.navy,
+    margin: "0 0 6px",
+  },
+  subheading: { fontSize: "14px", color: theme.muted, marginBottom: "20px" },
   section: { marginBottom: "24px" },
-  sectionHeader: { display: "flex", alignItems: "center", marginBottom: "8px" },
+  sectionHeader: { display: "flex", alignItems: "center", marginBottom: "10px" },
   sectionLabel: {
     fontSize: "12px",
     fontWeight: 700,
-    letterSpacing: "0.05em",
+    letterSpacing: "0.06em",
     textTransform: "uppercase",
-    color: "#262E2A",
+    color: theme.slate,
   },
-  list: { display: "flex", flexDirection: "column", gap: "8px" },
+  list: { display: "flex", flexDirection: "column", gap: "10px" },
   alertCard: {
-    border: "1px solid #E1DDD2",
-    borderRadius: "10px",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "16px",
     padding: "12px 14px",
     display: "flex",
     justifyContent: "space-between",
     alignItems: "flex-start",
-    background: "#FCFBF8",
+    gap: "10px",
+    background: "#FFFFFF",
   },
-  alertTitle: { fontSize: "13.5px", fontWeight: 600 },
-  alertSubtitle: { fontSize: "12px", color: "#6E726A", marginTop: "3px" },
+  alertTitle: { fontFamily: fonts.heading, fontSize: "16px", fontWeight: 600, color: theme.navy },
+  alertSubtitle: { fontSize: "13px", color: theme.muted, marginTop: "3px", lineHeight: 1.45 },
   dismissButton: {
-    background: "#fff",
-    border: "1px solid #E1DDD2",
-    borderRadius: "6px",
-    padding: "5px 7px",
+    background: "#FFFFFF",
+    border: `1px solid ${theme.mountain}`,
+    borderRadius: "10px",
+    width: "40px",
+    height: "40px",
+    fontSize: "14px",
+    color: theme.navy,
     cursor: "pointer",
     flexShrink: 0,
   },
-  empty: { color: "#999", fontSize: "14px", textAlign: "center", marginTop: "20px", lineHeight: 1.6 },
+  empty: { color: theme.muted, fontSize: "14px", textAlign: "center", marginTop: "20px", lineHeight: 1.6 },
   prefsCard: {
-    border: "1px solid #E1DDD2",
-    borderRadius: "10px",
-    padding: "14px",
-    background: "#FCFBF8",
-    marginBottom: "20px",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "20px",
+    padding: "16px",
+    background: "#FFFFFF",
+    marginBottom: "22px",
   },
-  prefsTitle: { fontSize: "13px", fontWeight: 700, marginBottom: "10px" },
-  prefsRow: { display: "flex", alignItems: "center", gap: "8px", fontSize: "13.5px", marginBottom: "8px", cursor: "pointer" },
-  prefsHint: { fontSize: "12px", color: "#6E726A", marginTop: "4px" },
-  prefsErrorText: { fontSize: "12px", color: "#A32D2D", marginTop: "4px", marginBottom: "6px" },
-  smsConsentBlock: {
-    marginTop: "6px",
-    marginBottom: "4px",
-    paddingLeft: "24px",
+  prefsTitle: { fontFamily: fonts.heading, fontSize: "17px", fontWeight: 600, marginBottom: "12px", color: theme.navy },
+  prefsRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    fontSize: "14px",
+    minHeight: "44px",
+    cursor: "pointer",
+    color: theme.navy,
   },
-  smsConsentText: { fontSize: "11.5px", color: "#6E726A", lineHeight: 1.6, margin: 0 },
-  prefsLink: { color: "#3F628F", fontWeight: 600 },
+  checkbox: { width: "20px", height: "20px", accentColor: theme.navy, flexShrink: 0 },
+  prefsHint: { fontSize: "13px", color: theme.muted, marginTop: "6px" },
+  prefsErrorText: { fontSize: "13px", color: "#A32D2D", marginTop: "4px", marginBottom: "6px" },
+  smsConsentBlock: { marginTop: "6px", marginBottom: "4px", paddingLeft: "30px" },
+  smsConsentText: { fontSize: "12px", color: theme.muted, lineHeight: 1.6, margin: 0 },
+  prefsLink: { color: theme.slate, fontWeight: 600, textDecoration: "underline" },
 };

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Send, Loader2, Sparkles, Trash2 } from "lucide-react";
 import { supabase, getOrCreateSessionId, getProfile } from "../../lib/supabase";
+import { theme, skyGradient, fonts } from "../../lib/theme";
 
 const EXAMPLE_PROMPTS = [
   "Explain my pathology report",
@@ -155,13 +156,15 @@ function AINavigatorInner() {
   return (
     <div style={styles.page}>
       <div style={styles.header}>
-        <div style={{ display: "flex", alignItems: "center" }}>
-          <Sparkles size={20} style={{ marginRight: "8px" }} />
+              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <div style={styles.iconBox}>
+            <Sparkles size={18} />
+          </div>
           <h1 style={styles.heading}>AI Navigator</h1>
         </div>
         {messages.length > 0 && (
           <button style={styles.clearButton} onClick={handleClearHistory}>
-            <Trash2 size={13} style={{ marginRight: "4px" }} />
+                        <Trash2 size={14} style={{ marginRight: "5px" }} />
             Clear history
           </button>
         )}
@@ -279,100 +282,137 @@ export default function AINavigatorPage() {
     </Suspense>
   );
 }
-
 const styles = {
   page: {
-    padding: "16px",
-    paddingBottom: "100px",
+    minHeight: "100vh",
+    background: skyGradient,
+    backgroundAttachment: "fixed",
+    padding: "20px 16px",
+    paddingBottom: "150px", // room for the sticky input plus the tab bar
     maxWidth: "600px",
     margin: "0 auto",
     display: "flex",
     flexDirection: "column",
-    minHeight: "calc(100vh - 60px)",
+    fontFamily: fonts.body,
+    color: theme.navy,
+    boxSizing: "border-box",
   },
-  header: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "4px" },
+  header: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "6px", gap: "10px" },
+  iconBox: {
+    width: "40px",
+    height: "40px",
+    borderRadius: "13px",
+    background: theme.navy,
+    color: theme.gold,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
   clearButton: {
     display: "flex",
     alignItems: "center",
     fontSize: "12px",
     fontWeight: 600,
-    color: "#9A9A90",
-    background: "none",
-    border: "1px solid #E1DDD2",
-    borderRadius: "16px",
-    padding: "5px 10px",
+    color: theme.navy,
+    background: "#FFFFFF",
+    border: `1px solid ${theme.mountain}`,
+    borderRadius: "999px",
+    padding: "8px 12px",
     cursor: "pointer",
+    fontFamily: "inherit",
   },
-  heading: { fontSize: "20px", fontWeight: 700 },
-  subheading: { fontSize: "13px", color: "#6E726A", marginBottom: "18px" },
-  examples: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "8px",
-    marginBottom: "20px",
+  heading: {
+    fontFamily: fonts.heading,
+    fontSize: "28px",
+    fontWeight: 600,
+    color: theme.navy,
+    margin: 0,
   },
+  subheading: { fontSize: "14px", color: theme.muted, marginBottom: "18px", lineHeight: 1.5 },
+  examples: { display: "flex", flexDirection: "column", gap: "10px", marginBottom: "20px" },
   exampleChip: {
     textAlign: "left",
-    background: "#FCFBF8",
-    border: "1px solid #E1DDD2",
-    borderRadius: "10px",
-    padding: "12px 14px",
-    fontSize: "13.5px",
-    color: "#262E2A",
+    background: "#FFFFFF",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "16px",
+    padding: "14px 16px",
+    fontSize: "14px",
+    color: theme.navy,
     fontWeight: 600,
     cursor: "pointer",
+    fontFamily: "inherit",
   },
   messages: { flex: 1, display: "flex", flexDirection: "column", gap: "10px" },
-  bubble: {
-    borderRadius: "12px",
-    padding: "12px 14px",
-    maxWidth: "90%",
-  },
+  bubble: { borderRadius: "18px", padding: "12px 14px", maxWidth: "90%" },
   userBubble: {
-    background: "#111",
-    color: "#fff",
+    background: theme.navy,
+    color: "#FFFFFF",
     alignSelf: "flex-end",
+    borderBottomRightRadius: "6px",
   },
   assistantBubble: {
-    background: "#FCFBF8",
-    border: "1px solid #E1DDD2",
+    background: "#FFFFFF",
+    border: `1.5px solid ${theme.navy}`,
     alignSelf: "flex-start",
+    borderBottomLeftRadius: "6px",
   },
-  bubbleText: { fontSize: "13.5px", lineHeight: 1.6, margin: 0, whiteSpace: "pre-wrap" },
-  loadingRow: { display: "flex", alignItems: "center", fontSize: "13.5px", color: "#6E726A" },
+  bubbleText: { fontSize: "14px", lineHeight: 1.6, margin: 0, whiteSpace: "pre-wrap" },
+  loadingRow: { display: "flex", alignItems: "center", fontSize: "14px", color: theme.muted },
   inputRow: {
     display: "flex",
     gap: "8px",
     marginTop: "16px",
     position: "sticky",
-    bottom: "70px",
+    bottom: "84px", // sits above the tab bar
+    padding: "8px",
+    background: "#FFFFFF",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "18px",
   },
   input: {
     flex: 1,
+    minHeight: "44px",
     padding: "10px 12px",
-    borderRadius: "8px",
-    border: "1px solid #E1DDD2",
-    fontSize: "14px",
+    borderRadius: "12px",
+    border: "none",
+    outline: "none",
+    fontSize: "16px", // 16px stops iOS from zooming on focus
+    fontFamily: "inherit",
+    color: theme.navy,
+    background: "transparent",
   },
   sendButton: {
-    background: "#111",
-    color: "#fff",
+    background: theme.navy,
+    color: theme.gold,
     border: "none",
-    borderRadius: "8px",
-    padding: "0 14px",
+    borderRadius: "12px",
+    width: "44px",
+    height: "44px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
     cursor: "pointer",
+    flexShrink: 0,
   },
-  disclaimer: { fontSize: "12px", color: "#9A9A90", marginTop: "10px" },
-  matchLabel: { fontSize: "12px", fontWeight: 700, color: "#9A9A90", marginBottom: "6px", textTransform: "uppercase", letterSpacing: "0.05em" },
+  disclaimer: { fontSize: "12px", color: theme.muted, marginTop: "12px", lineHeight: 1.5 },
+  matchLabel: {
+    fontSize: "12px",
+    fontWeight: 700,
+    color: theme.slate,
+    marginBottom: "6px",
+    textTransform: "uppercase",
+    letterSpacing: "0.06em",
+  },
   matchItem: {
     display: "block",
-    background: "#fff",
-    border: "1px solid #E1DDD2",
-    borderRadius: "8px",
-    padding: "8px 10px",
+    background: theme.paleBlue,
+    border: `1px solid ${theme.mountain}`,
+    borderRadius: "12px",
+    padding: "10px 12px",
     marginBottom: "6px",
     textDecoration: "none",
   },
-  matchName: { fontSize: "13px", fontWeight: 600, color: "#3F628F" },
-  matchDesc: { fontSize: "12px", color: "#6E726A", marginTop: "2px" },
+  matchName: { fontSize: "14px", fontWeight: 600, color: theme.navy, textDecoration: "underline" },
+  matchDesc: { fontSize: "13px", color: theme.muted, marginTop: "2px", lineHeight: 1.45 },
 };

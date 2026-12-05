@@ -5,6 +5,7 @@ import { HandCoins, Users, FlaskConical, Car, Building2, Pill, HeartHandshake, L
 import { getOrCreateSessionId, getProfile, getCustomOrgs, getOrgVerifications, getSavedOrgs, saveOrg, unsaveOrg, supabase } from "../../lib/supabase";
 import { ORGS } from "../../lib/orgData";
 import OrgDirectory from "../../components/OrgDirectory";
+import { theme, skyGradient, fonts } from "../../lib/theme";
 
 const CATEGORIES = [
   { key: "grants", label: "Financial aid", icon: HandCoins },
@@ -233,7 +234,6 @@ export default function ResourcesPage() {
   return (
     <div style={styles.page}>
       <div style={styles.wrap}>
-        <span style={styles.eyebrow}>Resources</span>
         <h1 style={styles.heading}>Resources</h1>
         <p style={styles.subheading}>
           Financial aid, transportation, lodging, organizations, clinical trials,
@@ -242,7 +242,7 @@ export default function ResourcesPage() {
 
         <div style={styles.infoBox}>
           <p style={{ marginTop: 0, marginBottom: 0 }}>
-            <b style={{ color: "#2B4339" }}>✓ Verified</b> results are established nonprofits we've
+                        <b style={{ color: theme.navy }}>✓ Verified</b> results are established nonprofits we've
             personally checked. Unmarked results come from our live AI search (good leads, not
             a vetted list). Always confirm details directly with each group, this isn't medical
             or financial advice.
@@ -250,7 +250,7 @@ export default function ResourcesPage() {
         </div>
 
         <div style={styles.trackInfoBox}>
-          <Square size={13} color="#5f6d63" style={{ marginRight: "6px", flexShrink: 0 }} />
+                   <Square size={14} color={theme.slate} style={{ marginRight: "8px", flexShrink: 0, marginTop: "2px" }} />
           <span>
             Tap the checkbox on anything you're applying to : it'll show up automatically on
             Home and in your <a href="/application-tracker" style={styles.prefsLinkInline}>Application Tracker</a>, where you can update its progress.
@@ -258,7 +258,7 @@ export default function ResourcesPage() {
         </div>
 
         <div style={styles.trackInfoBox}>
-          <Heart size={13} color="#5f6d63" style={{ marginRight: "6px", flexShrink: 0 }} />
+                <Heart size={14} color="#9A3B5B" style={{ marginRight: "8px", flexShrink: 0, marginTop: "2px" }} />
           <span>
             Tap the heart on anything you're interested in : it'll show up automatically on your{" "}
             <a href="/saved" style={styles.prefsLinkInline}>Saved</a> page, found under More.
@@ -281,7 +281,7 @@ export default function ResourcesPage() {
               return (
                 <div key={cat.key} style={styles.section}>
                   <div style={styles.sectionHeader}>
-                    <Icon size={16} color="#2B4339" style={{ marginRight: "8px" }} />
+                                       <Icon size={18} color={theme.slate} style={{ marginRight: "8px" }} />
                     <span style={styles.sectionLabel}>{cat.label}</span>
                   </div>
                   <div style={styles.list}>
@@ -303,10 +303,10 @@ export default function ResourcesPage() {
                               style={styles.saveButton}
                               title={isTracked(item) ? "Remove from Application Tracker" : "Track in Application Tracker"}
                             >
-                              {isTracked(item) ? (
-                                <CheckSquare size={16} color="#2C5F55" />
+                                                          {isTracked(item) ? (
+                                <CheckSquare size={22} color={theme.slate} />
                               ) : (
-                                <Square size={16} color="#9A9A90" />
+                                <Square size={22} color={theme.muted} />
                               )}
                             </button>
                             <button
@@ -314,7 +314,7 @@ export default function ResourcesPage() {
                               style={styles.saveButton}
                               title={isSaved(item) ? "Saved" : "Save"}
                             >
-                              <Heart size={15} fill={isSaved(item) ? "#B86F4E" : "none"} color="#B86F4E" />
+                                                           <Heart size={20} fill={isSaved(item) ? "#9A3B5B" : "none"} color="#9A3B5B" />
                             </button>
                           </div>
                         </div>
@@ -379,126 +379,131 @@ export default function ResourcesPage() {
 const styles = {
   page: {
     minHeight: "100vh",
-    background: "#FAF6F0",
+    background: skyGradient,
+    backgroundAttachment: "fixed",
   },
   wrap: {
     maxWidth: "700px",
     margin: "0 auto",
-    padding: "24px 18px 80px",
-    fontFamily: "var(--font-work-sans), -apple-system, sans-serif",
+    padding: "20px 16px 120px", // clears the fixed tab bar
+    fontFamily: fonts.body,
+    color: theme.navy,
   },
   eyebrow: {
-    fontFamily: "var(--font-plex-mono), monospace",
-    fontSize: "11px",
-    letterSpacing: "0.08em",
+    fontFamily: fonts.body,
+    fontSize: "12px",
+    fontWeight: 600,
+    letterSpacing: "0.06em",
     textTransform: "uppercase",
-    color: "#7C9885",
+    color: theme.slate,
   },
   heading: {
-    fontFamily: "var(--font-fraunces), serif",
-    fontWeight: 500,
-    fontSize: "26px",
-    color: "#2A2622",
-    margin: "6px 0 8px",
+    fontFamily: fonts.heading,
+    fontWeight: 600,
+    fontSize: "28px",
+    color: theme.navy,
+    margin: "0 0 8px",
   },
-  subheading: { fontSize: "14px", color: "#5f6d63", marginBottom: "18px", lineHeight: 1.5 },
+  subheading: { fontSize: "14px", color: theme.muted, marginBottom: "18px", lineHeight: 1.55 },
   infoBox: {
     background: "#FFFFFF",
-    border: "1px solid #E5DFD2",
-    borderRadius: "13px",
-    padding: "15px",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "16px",
+    padding: "14px 16px",
     fontSize: "13px",
-    color: "#5f6d63",
+    color: theme.muted,
     lineHeight: 1.6,
-    marginBottom: "18px",
+    marginBottom: "14px",
   },
   trackInfoBox: {
     display: "flex",
     alignItems: "flex-start",
-    background: "#F5F2EA",
-    border: "1px solid #E5DFD2",
-    borderRadius: "10px",
+    background: theme.paleBlue,
+    border: `1px solid ${theme.mountain}`,
+    borderRadius: "14px",
     padding: "10px 12px",
-    fontSize: "12.5px",
-    color: "#5f6d63",
+    fontSize: "13px",
+    color: theme.navy,
     lineHeight: 1.5,
-    marginBottom: "18px",
+    marginBottom: "14px",
   },
-  trackedNote: {
-    fontSize: "11.5px",
-    color: "#2C5F55",
-    marginTop: "6px",
-  },
-  prefsLinkInline: { color: "#3F628F", fontWeight: 600 },
-  divider: {
-    borderTop: "1px solid #E5DFD2",
-    margin: "32px 0 18px",
-  },
+  trackedNote: { fontSize: "12.5px", color: theme.slate, fontWeight: 600, marginTop: "6px" },
+  prefsLinkInline: { color: theme.slate, fontWeight: 600, textDecoration: "underline" },
+  divider: { borderTop: `1px solid ${theme.mountain}`, opacity: 0.5, margin: "32px 0 18px" },
   loadingRow: {
     display: "flex",
     alignItems: "center",
-    fontSize: "13.5px",
-    color: "#5f6d63",
+    fontSize: "14px",
+    color: theme.muted,
     marginTop: "10px",
   },
-  results: { display: "flex", flexDirection: "column", gap: "22px" },
+  results: { display: "flex", flexDirection: "column", gap: "24px" },
   section: {},
-  sectionHeader: { display: "flex", alignItems: "center", marginBottom: "8px" },
+  sectionHeader: { display: "flex", alignItems: "center", marginBottom: "10px" },
   sectionLabel: {
-    fontFamily: "var(--font-plex-mono), monospace",
-    fontSize: "11px",
+    fontFamily: fonts.body,
+    fontSize: "12px",
+    fontWeight: 700,
     letterSpacing: "0.06em",
     textTransform: "uppercase",
-    color: "#2A2622",
+    color: theme.slate,
   },
-  list: { display: "flex", flexDirection: "column", gap: "8px" },
+  list: { display: "flex", flexDirection: "column", gap: "10px" },
   card: {
     display: "block",
     background: "#FFFFFF",
-    border: "1px solid #E5DFD2",
-    borderRadius: "10px",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "16px",
     padding: "12px 14px",
   },
   cardTop: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" },
-  cardNameLink: { fontSize: "13.5px", fontWeight: 600, color: "#2B4339", textDecoration: "none" },
+  cardNameLink: {
+    fontFamily: fonts.heading,
+    fontSize: "16px",
+    fontWeight: 600,
+    color: theme.navy,
+    textDecoration: "underline",
+  },
   saveButton: {
     background: "none",
     border: "none",
     cursor: "pointer",
-    padding: "2px",
+    width: "40px",
+    height: "40px",
     display: "flex",
     alignItems: "center",
+    justifyContent: "center",
     flexShrink: 0,
   },
   verifiedTag: {
     display: "flex",
     alignItems: "center",
-    fontSize: "10.5px",
+    fontSize: "12px",
     fontWeight: 700,
-    color: "#0F6E56",
-    background: "#E1F5EE",
-    padding: "2px 7px",
-    borderRadius: "10px",
+    color: theme.navy,
+    background: theme.goldSoft,
+    padding: "3px 9px",
+    borderRadius: "999px",
     flexShrink: 0,
   },
-  cardDesc: { fontSize: "12.5px", color: "#5f6d63", marginTop: "3px" },
-  empty: { fontSize: "13.5px", color: "#9a9488", textAlign: "center", marginTop: "20px" },
+  cardDesc: { fontSize: "13px", color: theme.muted, marginTop: "4px", lineHeight: 1.5 },
+  empty: { fontSize: "14px", color: theme.muted, textAlign: "center", marginTop: "20px" },
   directoryToggle: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
     width: "100%",
     background: "#FFFFFF",
-    border: "1px solid #E5DFD2",
-    borderRadius: "10px",
-    padding: "13px 15px",
-    fontSize: "12.5px",
-    color: "#5f6d63",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "16px",
+    padding: "14px 16px",
+    fontSize: "13px",
+    color: theme.navy,
     textAlign: "left",
     cursor: "pointer",
     lineHeight: 1.5,
     fontFamily: "inherit",
   },
-  suggestLine: { fontSize: "13px", color: "#5f6d63", marginTop: "24px" },
-  link: { color: "#2B4339", fontWeight: 600 },
+  suggestLine: { fontSize: "13.5px", color: theme.muted, marginTop: "24px" },
+  link: { color: theme.slate, fontWeight: 600, textDecoration: "underline" },
 };
