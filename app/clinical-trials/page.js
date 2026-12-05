@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Star, Search, ClipboardList, Bookmark, Sparkles, Check, X, Plus, Trash2 } from "lucide-react";
 import { supabase, getOrCreateSessionId, getProfile, getAccessToken } from "../../lib/supabase";
 import ReportIssueButton from "../../components/ReportIssueButton";
+import { theme, skyGradient, fonts } from "../../lib/theme";
 
 const STATUS_OPTIONS = [
   "Contacted coordinator",
@@ -188,7 +189,7 @@ export default function ClinicalTrialsPage() {
 
   return (
     <div style={styles.page}>
-      <h1 style={styles.heading}>🧪 Clinical Trials</h1>
+            <h1 style={styles.heading}>Clinical Trials</h1>
       <p style={styles.disclaimer}>
         Match estimates and eligibility info are general guidance, not medical advice. Always
         confirm eligibility directly with a trial's care team before making any decisions.
@@ -197,11 +198,11 @@ export default function ClinicalTrialsPage() {
       <ReadinessCard readiness={readiness} matchCount={matches.length} />
 
       <div style={styles.tabs}>
-        {[
-          ["matches", `⭐ Matches (${matches.length})`],
-          ["saved", `📌 Saved (${saved.length})`],
-          ["applications", "📈 My Applications"],
-          ["browse", "🔍 Browse"],
+                {[
+          ["matches", `Matches (${matches.length})`],
+          ["saved", `Saved (${saved.length})`],
+          ["applications", "My Applications"],
+          ["browse", "Browse"],
         ].map(([key, label]) => (
           <button
             key={key}
@@ -402,8 +403,8 @@ function ReadinessCard({ readiness, matchCount }) {
       <div style={styles.checkGrid}>
         {readiness.checks.map((c) => (
           <div key={c.label} style={styles.checkRow}>
-            {c.done ? <Check size={13} color="#1D9E75" /> : <span style={styles.unknownDot}>?</span>}
-            <span style={{ color: c.done ? "#262E2A" : "#9A9A90" }}>{c.label}</span>
+                       {c.done ? <Check size={14} color={theme.slate} strokeWidth={3} /> : <span style={styles.unknownDot}>?</span>}
+            <span style={{ color: c.done ? theme.navy : theme.muted }}>{c.label}</span>
           </div>
         ))}
       </div>
@@ -422,7 +423,7 @@ function TrialCard({ trial, saved, onToggleSave }) {
         <div style={styles.matchBadge}>MATCH: {trial.match_percent}%</div>
         <div style={{ display: "flex", gap: "6px" }}>
           <button style={styles.starButton} onClick={onToggleSave}>
-            <Star size={16} fill={saved ? "currentColor" : "none"} color={saved ? "#BA7517" : "#9A9A90"} />
+                      <Star size={18} fill={saved ? "currentColor" : "none"} color={saved ? "#B07A0C" : theme.muted} />
           </button>
           <ReportIssueButton resourceName={trial.name} resourceUrl={trial.url} />
         </div>
@@ -436,7 +437,7 @@ function TrialCard({ trial, saved, onToggleSave }) {
           <div style={styles.reasonLabel}>Because:</div>
           {trial.reasons.map((r, i) => (
             <div key={i} style={styles.reasonItem}>
-              <Check size={12} color="#1D9E75" style={{ marginRight: "5px" }} />
+              <Check size={13} color={theme.slate} strokeWidth={3} style={{ marginRight: "6px" }} />
               {r}
             </div>
           ))}
@@ -460,176 +461,248 @@ function TrialCard({ trial, saved, onToggleSave }) {
     </div>
   );
 }
-
 const styles = {
   disclaimer: {
-    fontSize: "12px",
-    color: "#9A9A90",
+    fontSize: "12.5px",
+    color: theme.muted,
     lineHeight: 1.5,
     margin: "0 0 16px",
   },
   refreshButton: {
-    background: "#fff",
-    border: "1px solid #E1DDD2",
-    borderRadius: "8px",
-    padding: "6px 12px",
-    fontSize: "12.5px",
+    background: "#FFFFFF",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "10px",
+    padding: "8px 14px",
+    fontSize: "13px",
     fontWeight: 600,
-    color: "#3F628F",
+    color: theme.navy,
     cursor: "pointer",
     marginBottom: "12px",
+    fontFamily: "inherit",
   },
-  page: { padding: "16px", paddingBottom: "80px", maxWidth: "600px", margin: "0 auto" },
-  heading: { fontSize: "20px", fontWeight: 700, marginBottom: "14px" },
+  page: {
+    minHeight: "100vh",
+    background: skyGradient,
+    backgroundAttachment: "fixed",
+    padding: "20px 16px",
+    paddingBottom: "120px", // clears the fixed tab bar
+    maxWidth: "600px",
+    margin: "0 auto",
+    fontFamily: fonts.body,
+    color: theme.navy,
+  },
+  heading: {
+    fontFamily: fonts.heading,
+    fontSize: "28px",
+    fontWeight: 600,
+    color: theme.navy,
+    margin: "0 0 10px",
+  },
   readinessCard: {
-    background: "#FCFBF8",
-    border: "1px solid #E1DDD2",
-    borderRadius: "13px",
+    background: "#FFFFFF",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "20px",
     padding: "16px",
     marginBottom: "18px",
   },
-  readinessHeader: { display: "flex", alignItems: "center", marginBottom: "10px" },
-  readinessTitle: { fontSize: "14px", fontWeight: 700 },
-  checkGrid: { display: "flex", flexDirection: "column", gap: "6px", marginBottom: "12px" },
-  checkRow: { display: "flex", alignItems: "center", gap: "8px", fontSize: "13px" },
+  readinessHeader: { display: "flex", alignItems: "center", marginBottom: "10px", color: theme.slate },
+  readinessTitle: {
+    fontFamily: fonts.heading,
+    fontSize: "17px",
+    fontWeight: 600,
+    color: theme.navy,
+  },
+  checkGrid: { display: "flex", flexDirection: "column", gap: "7px", marginBottom: "12px" },
+  checkRow: { display: "flex", alignItems: "center", gap: "8px", fontSize: "13.5px" },
   unknownDot: {
-    width: "13px",
-    height: "13px",
+    width: "14px",
+    height: "14px",
     borderRadius: "50%",
-    border: "1px solid #B9B5A8",
+    border: `1.5px solid ${theme.muted}`,
     fontSize: "10px",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    color: "#9A9A90",
+    color: theme.muted,
+    boxSizing: "border-box",
   },
-  matchCountRow: { display: "flex", alignItems: "baseline", gap: "8px", borderTop: "1px solid #E1DDD2", paddingTop: "10px" },
-  matchCountNumber: { fontSize: "22px", fontWeight: 700 },
-  matchCountLabel: { fontSize: "12.5px", color: "#6E726A" },
-  tabs: { display: "flex", gap: "6px", marginBottom: "18px", flexWrap: "wrap" },
+  matchCountRow: {
+    display: "flex",
+    alignItems: "baseline",
+    gap: "8px",
+    borderTop: `1px solid ${theme.track}`,
+    paddingTop: "10px",
+  },
+  matchCountNumber: {
+    fontFamily: fonts.heading,
+    fontSize: "26px",
+    fontWeight: 600,
+    color: theme.navy,
+  },
+  matchCountLabel: { fontSize: "13px", color: theme.muted },
+  tabs: { display: "flex", gap: "8px", marginBottom: "18px", flexWrap: "wrap" },
   tab: {
-    padding: "6px 12px",
-    borderRadius: "20px",
-    border: "1px solid #E1DDD2",
-    background: "#fff",
-    fontSize: "12.5px",
+    padding: "8px 14px",
+    borderRadius: "999px",
+    border: `1.5px solid ${theme.navy}`,
+    background: "#FFFFFF",
+    fontSize: "13px",
     fontWeight: 600,
     cursor: "pointer",
-    color: "#6E726A",
+    color: theme.navy,
+    fontFamily: "inherit",
   },
-  tabActive: { background: "#111", color: "#fff", border: "1px solid #111" },
-  empty: { color: "#999", fontSize: "14px", textAlign: "center", marginTop: "20px" },
-  list: { display: "flex", flexDirection: "column", gap: "10px" },
+  tabActive: { background: theme.navy, color: "#FFFFFF", border: `1.5px solid ${theme.navy}` },
+  empty: { color: theme.muted, fontSize: "14px", textAlign: "center", marginTop: "20px" },
+  list: { display: "flex", flexDirection: "column", gap: "12px" },
   sectionRow: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" },
   sectionLabel: {
     fontSize: "12px",
-    fontWeight: 700,
-    letterSpacing: "0.05em",
+    fontWeight: 600,
+    letterSpacing: "0.06em",
     textTransform: "uppercase",
-    color: "#9A9A90",
+    color: theme.slate,
   },
   addButton: {
-    background: "#FCFBF8",
-    border: "1px solid #E1DDD2",
-    borderRadius: "8px",
-    padding: "6px 10px",
+    background: theme.navy,
+    border: "none",
+    borderRadius: "12px",
+    width: "40px",
+    height: "40px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
     cursor: "pointer",
+    color: theme.gold,
   },
   card: {
-    border: "1px solid #E1DDD2",
-    borderRadius: "10px",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "16px",
     padding: "12px 14px",
     display: "flex",
     justifyContent: "space-between",
     alignItems: "flex-start",
-    background: "#FCFBF8",
+    background: "#FFFFFF",
   },
-  cardTitle: { fontSize: "14px", fontWeight: 600 },
-  cardLink: { fontSize: "14px", fontWeight: 600, color: "#3F628F", textDecoration: "none" },
-  cardSubtitle: { fontSize: "12.5px", color: "#6E726A", marginTop: "4px" },
+  cardTitle: {
+    fontFamily: fonts.heading,
+    fontSize: "17px",
+    fontWeight: 600,
+    color: theme.navy,
+  },
+  cardLink: { fontSize: "14.5px", fontWeight: 600, color: theme.slate, textDecoration: "underline" },
+  cardSubtitle: { fontSize: "13px", color: theme.muted, marginTop: "4px" },
   iconButton: {
-    background: "#fff",
-    border: "1px solid #E1DDD2",
-    borderRadius: "6px",
-    padding: "5px 7px",
+    background: "#FFFFFF",
+    border: `1px solid ${theme.mountain}`,
+    borderRadius: "10px",
+    width: "36px",
+    height: "36px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
     cursor: "pointer",
     flexShrink: 0,
+    color: theme.navy,
   },
   statusSelect: {
-    fontSize: "12.5px",
-    padding: "5px 8px",
-    borderRadius: "6px",
-    border: "1px solid #E1DDD2",
-    marginTop: "6px",
+    fontSize: "13px",
+    padding: "7px 10px",
+    borderRadius: "10px",
+    border: `1px solid ${theme.mountain}`,
+    marginTop: "8px",
+    background: "#FFFFFF",
+    color: theme.navy,
+    fontFamily: "inherit",
   },
   formOverlay: {
     position: "fixed",
     inset: 0,
-    background: "rgba(0,0,0,0.4)",
+    background: "rgba(28,43,72,0.55)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     zIndex: 50,
+    padding: "20px",
   },
   formCard: {
-    background: "#fff",
-    borderRadius: "12px",
+    background: "#EEF3F8",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "20px",
     padding: "20px",
-    width: "90%",
+    width: "100%",
     maxWidth: "360px",
   },
-  formHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" },
-  formTitle: { fontWeight: 700, fontSize: "16px" },
-  closeButton: { background: "none", border: "none", cursor: "pointer" },
+  formHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" },
+  formTitle: {
+    fontFamily: fonts.heading,
+    fontWeight: 600,
+    fontSize: "20px",
+    color: theme.navy,
+  },
+  closeButton: { background: "none", border: "none", cursor: "pointer", color: theme.navy },
   input: {
     width: "100%",
-    padding: "10px",
+    padding: "11px",
     marginBottom: "10px",
-    borderRadius: "8px",
-    border: "1px solid #E1DDD2",
+    borderRadius: "10px",
+    border: `1px solid ${theme.mountain}`,
     fontSize: "14px",
     fontFamily: "inherit",
+    background: "#FFFFFF",
+    color: theme.navy,
+    boxSizing: "border-box",
   },
   saveButton: {
     width: "100%",
-    padding: "10px",
-    borderRadius: "8px",
+    padding: "12px",
+    borderRadius: "12px",
     border: "none",
-    background: "#111",
-    color: "#fff",
+    background: theme.navy,
+    color: "#FFFFFF",
     fontWeight: 600,
+    fontSize: "14px",
     cursor: "pointer",
   },
   searchRow: { display: "flex", gap: "8px", marginBottom: "16px" },
   searchButton: {
-    background: "#111",
-    color: "#fff",
+    background: theme.navy,
+    color: theme.gold,
     border: "none",
-    borderRadius: "8px",
-    padding: "0 14px",
+    borderRadius: "12px",
+    padding: "0 16px",
     cursor: "pointer",
+    height: "44px",
   },
   trialCard: {
-    border: "1px solid #E1DDD2",
-    borderRadius: "12px",
-    padding: "14px",
-    background: "#FCFBF8",
-  },
-  trialTop: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" },
-  matchBadge: {
-    fontSize: "11.5px",
-    fontWeight: 700,
-    color: "#0F6E56",
-    background: "#E1F5EE",
-    padding: "3px 8px",
+    border: `1.5px solid ${theme.navy}`,
     borderRadius: "20px",
+    padding: "14px 16px",
+    background: "#FFFFFF",
+  },
+  trialTop: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" },
+  matchBadge: {
+    fontSize: "12px",
+    fontWeight: 700,
+    color: theme.navy,
+    background: theme.goldSoft,
+    padding: "4px 10px",
+    borderRadius: "999px",
   },
   starButton: { background: "none", border: "none", cursor: "pointer" },
-  trialName: { fontSize: "14.5px", fontWeight: 600, color: "#262E2A", textDecoration: "none", display: "block", marginBottom: "8px" },
-  reasonBlock: { marginBottom: "8px" },
-  reasonLabel: { fontSize: "11.5px", fontWeight: 700, color: "#9A9A90", marginBottom: "4px" },
-  reasonItem: { display: "flex", alignItems: "center", fontSize: "12.5px", color: "#444", marginBottom: "2px" },
-  neededBlock: { marginBottom: "8px" },
-  neededItem: { fontSize: "12.5px", color: "#9A9A90", marginBottom: "2px" },
-  viewLink: { fontSize: "12.5px", fontWeight: 600, color: "#3F628F", textDecoration: "none" },
+  trialName: {
+    fontFamily: fonts.heading,
+    fontSize: "18px",
+    fontWeight: 600,
+    color: theme.navy,
+    textDecoration: "none",
+    display: "block",
+    marginBottom: "10px",
+  },
+  reasonBlock: { marginBottom: "10px" },
+  reasonLabel: { fontSize: "12px", fontWeight: 700, color: theme.slate, marginBottom: "4px" },
+  reasonItem: { display: "flex", alignItems: "center", fontSize: "13px", color: theme.navy, marginBottom: "3px" },
+  neededBlock: { marginBottom: "10px" },
+  neededItem: { fontSize: "13px", color: theme.muted, marginBottom: "3px" },
+  viewLink: { fontSize: "13.5px", fontWeight: 600, color: theme.slate, textDecoration: "underline" },
 };

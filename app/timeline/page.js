@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Activity, Dna, Pill, FileText, Sparkles, Smile } from "lucide-react";
 import { supabase, getOrCreateSessionId } from "../../lib/supabase";
+import { theme, skyGradient, fonts } from "../../lib/theme";
 
 export default function TimelinePage() {
   const router = useRouter();
@@ -106,13 +107,13 @@ export default function TimelinePage() {
     symptom: Smile,
   };
 
-  const colorFor = {
-    diagnosis: "#378ADD",
-    biomarker: "#7F77DD",
-    treatment: "#1D9E75",
-    document: "#D85A30",
-    extracted: "#BA7517",
-    symptom: "#B86F4E",
+    const colorFor = {
+    diagnosis: "#2F5675",
+    biomarker: "#5B4B8A",
+    treatment: "#1F6F5C",
+    document: "#A8431F",
+    extracted: "#8A5A00",
+    symptom: "#9A3B5B",
   };
 
   const labelFor = {
@@ -175,33 +176,64 @@ export default function TimelinePage() {
     </div>
   );
 }
-
 const styles = {
-  page: { padding: "16px", paddingBottom: "80px", maxWidth: "600px", margin: "0 auto" },
-  heading: { fontSize: "20px", fontWeight: 700, marginBottom: "4px" },
-  subheading: { fontSize: "13px", color: "#6E726A", marginBottom: "20px", lineHeight: 1.6 },
-  subheadingLink: { color: "#3F628F", fontWeight: 600 },
-  empty: { color: "#999", fontSize: "14px", textAlign: "center", marginTop: "40px" },
-  timeline: { position: "relative", paddingLeft: "24px" },
+  page: {
+    minHeight: "100vh",
+    background: skyGradient,
+    backgroundAttachment: "fixed",
+    padding: "20px 16px",
+    paddingBottom: "120px", // clears the fixed tab bar
+    maxWidth: "600px",
+    margin: "0 auto",
+    fontFamily: fonts.body,
+    color: theme.navy,
+  },
+  heading: {
+    fontFamily: fonts.heading,
+    fontSize: "28px",
+    fontWeight: 600,
+    color: theme.navy,
+    margin: "0 0 6px",
+  },
+  subheading: { fontSize: "13.5px", color: theme.muted, marginBottom: "20px", lineHeight: 1.6 },
+  subheadingLink: { color: theme.slate, fontWeight: 600 },
+  empty: { color: theme.muted, fontSize: "14px", textAlign: "center", marginTop: "40px" },
+  timeline: { position: "relative", paddingLeft: "28px" },
   timelineLine: {
     position: "absolute",
-    left: "6px",
+    left: "7px",
     top: "6px",
     bottom: "6px",
     width: "2px",
-    background: "#E1DDD2",
+    background: theme.navy,
+    opacity: 0.35,
   },
-  timelineItem: { position: "relative", marginBottom: "22px", cursor: "pointer" },
+  timelineItem: {
+    position: "relative",
+    marginBottom: "14px",
+    cursor: "pointer",
+    background: "#FFFFFF",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "16px",
+    padding: "12px 14px",
+  },
   dot: {
     position: "absolute",
-    left: "-24px",
-    top: "4px",
-    width: "10px",
-    height: "10px",
+    left: "-28px",
+    top: "16px",
+    width: "14px",
+    height: "14px",
     borderRadius: "50%",
+    border: `2px solid ${theme.navy}`,
+    boxSizing: "border-box",
   },
-  eventDate: { fontSize: "12px", color: "#9A9A90", marginBottom: "2px" },
-  eventTitle: { fontSize: "14px", fontWeight: 600 },
-  eventType: { fontSize: "12px", fontWeight: 600, marginTop: "2px" },
-  eventSubtitle: { fontSize: "12.5px", color: "#6E726A", marginTop: "2px" },
+  eventDate: { fontSize: "12.5px", color: theme.muted, marginBottom: "2px" },
+  eventTitle: {
+    fontFamily: fonts.heading,
+    fontSize: "17px",
+    fontWeight: 600,
+    color: theme.navy,
+  },
+  eventType: { fontSize: "12.5px", fontWeight: 600, marginTop: "2px" },
+  eventSubtitle: { fontSize: "13px", color: theme.muted, marginTop: "2px" },
 };
