@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { Home, Compass, BookOpen, Heart, MoreHorizontal } from "lucide-react";
+import { theme, fonts } from "../lib/theme";
 
 const TABS = [
   { href: "/", label: "Home", icon: Home },
@@ -14,15 +15,14 @@ const TABS = [
 export default function BottomNav() {
   const pathname = usePathname();
 
-  // Same reasoning as TopBar — a caregiver on a share link is a guest
-  // checking in on one person, not someone who should see the whole app's
-  // navigation.
+  // A caregiver on a share link is a guest checking in on one person,
+  // not someone who should see the whole app's navigation.
   if (pathname && pathname.startsWith("/family/")) {
     return null;
   }
 
   return (
-    <div style={styles.bar}>
+    <nav aria-label="Main" style={styles.bar}>
       {TABS.map((tab) => {
         const active = pathname === tab.href;
         const Icon = tab.icon;
@@ -30,23 +30,30 @@ export default function BottomNav() {
           <a
             key={tab.href}
             href={tab.href}
-            style={{ ...styles.tab, color: active ? "#2B4339" : "#9A9A90" }}
+            style={{ ...styles.tab, color: active ? theme.navy : theme.muted }}
+            aria-current={active ? "page" : undefined}
           >
-            <Icon size={22} strokeWidth={active ? 2.2 : 1.8} />
+            <Icon size={24} strokeWidth={active ? 2.2 : 1.8} />
             <span
               style={{
-                fontFamily: "var(--font-work-sans), -apple-system, sans-serif",
-                fontSize: "11px",
+                fontFamily: fonts.body,
+                fontSize: "12px",
                 fontWeight: active ? 600 : 500,
                 marginTop: "2px",
               }}
             >
               {tab.label}
             </span>
+            <span
+              style={{
+                ...styles.dot,
+                background: active ? theme.gold : "transparent",
+              }}
+            />
           </a>
         );
       })}
-    </div>
+    </nav>
   );
 }
 
@@ -59,10 +66,10 @@ const styles = {
     zIndex: 20,
     display: "flex",
     justifyContent: "space-around",
-    alignItems: "center",
-    background: "#FAF6F0",
-    borderTop: "1px solid #E5DFD2",
-    padding: "8px 0 max(8px, env(safe-area-inset-bottom))",
+    alignItems: "flex-start",
+    background: "#FFFFFF",
+    borderTop: `1.5px solid ${theme.navy}`,
+    padding: "10px 0 max(10px, env(safe-area-inset-bottom))",
   },
   tab: {
     display: "flex",
@@ -71,5 +78,12 @@ const styles = {
     textDecoration: "none",
     flex: 1,
     padding: "4px 0",
+    minHeight: "44px",
+  },
+  dot: {
+    width: "6px",
+    height: "6px",
+    borderRadius: "50%",
+    marginTop: "3px",
   },
 };

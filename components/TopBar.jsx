@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { User } from "lucide-react";
+import { theme, fonts } from "../lib/theme";
 
 export default function TopBar() {
   const pathname = usePathname();
@@ -15,22 +16,22 @@ export default function TopBar() {
 
   return (
     <div style={styles.bar}>
-      <div style={styles.left}>
+      <a href="/" style={styles.left} aria-label="HopeAtlas home">
         <div style={styles.mark}>
           <Image
             src="/hopeatlas-logo.png"
-            alt="HopeAtlas"
+            alt=""
             width={40}
             height={40}
             style={{ objectFit: "cover" }}
           />
         </div>
         <span style={styles.title}>
-          Hope<span style={{ color: "#2B4339" }}>Atlas</span>
+          Hope<span style={{ color: theme.slate }}>Atlas</span>
         </span>
-      </div>
+      </a>
 
-      <a href="/profile" style={styles.profileBtn} title="Profile">
+      <a href="/profile" style={styles.profileBtn} title="Profile" aria-label="Profile">
         <User size={18} />
       </a>
     </div>
@@ -45,38 +46,44 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: "12px 18px",
-    background: "#FAF6F0",
-    borderBottom: "1px solid #E5DFD2",
+    padding: "10px 18px",
+    background: "#FFFFFF",
+    borderBottom: `1.5px solid ${theme.navy}`,
   },
-  left: { display: "flex", alignItems: "center", gap: "10px" },
+  left: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    textDecoration: "none",
+    minHeight: "44px",
+  },
   mark: {
-    width: "32px",
-    height: "32px",
+    width: "34px",
+    height: "34px",
     borderRadius: "50%",
     overflow: "hidden",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     background: "#FFFFFF",
-    border: "1px solid #E5DFD2",
+    border: `1.5px solid ${theme.navy}`,
   },
   title: {
-    fontFamily: "var(--font-fraunces), serif",
-    fontSize: "16px",
-    fontWeight: 500,
-    color: "#2A2622",
+    fontFamily: fonts.heading,
+    fontSize: "19px",
+    fontWeight: 600,
+    color: theme.navy,
   },
   profileBtn: {
-    width: "36px",
-    height: "36px",
+    width: "44px",
+    height: "44px",
     borderRadius: "50%",
-    border: "1px solid #E5DFD2",
-    background: "#fff",
+    background: theme.navy,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    color: "#2B4339",
+    color: theme.gold,
     cursor: "pointer",
+    textDecoration: "none",
   },
 };
