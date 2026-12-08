@@ -1,6 +1,7 @@
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
 
+import { theme, skyGradient, fonts } from "../../lib/theme";
 export default function TermsPage() {
   return (
     <div style={styles.page}>
@@ -70,7 +71,7 @@ export default function TermsPage() {
         <p style={styles.text}>
           Hope Atlas surfaces information about and links to third-party organizations, clinical
           trials, grants, and other resources, some of which may be identified with AI
-          assistance. We do their best to keep this information accurate and up to date, but we
+                    assistance. We do our best to keep this information accurate and up to date, but we
           do not control these third parties and cannot guarantee that program details,
           eligibility requirements, or contact information are current or correct. Always confirm
           directly with the organization before relying on any listed resource.
@@ -128,15 +129,36 @@ export default function TermsPage() {
     </div>
   );
 }
-
 const styles = {
-  page: { padding: "24px 18px 80px", maxWidth: "700px", margin: "0 auto", fontFamily: "'Public Sans',-apple-system,sans-serif", color: "#262E2A" },
-  heading: { fontSize: "24px", fontWeight: 700, marginBottom: "4px" },
-  updated: { fontSize: "13px", color: "#9A9A90", marginBottom: "24px" },
-  section: { marginBottom: "24px" },
-  subheading: { fontSize: "16px", fontWeight: 700, marginBottom: "8px" },
-  text: { fontSize: "14px", lineHeight: 1.7, color: "#333", marginBottom: "10px" },
-  list: { margin: "0 0 10px", paddingLeft: "20px" },
-  listItem: { fontSize: "14px", lineHeight: 1.7, color: "#333" },
-  link: { color: "#3F628F", fontWeight: 600 },
+  page: {
+    minHeight: "100vh",
+    background: skyGradient,
+    backgroundAttachment: "fixed",
+    padding: "24px 16px 120px", // clears the fixed tab bar
+    maxWidth: "700px",
+    margin: "0 auto",
+    fontFamily: fonts.body,
+    color: theme.navy,
+    boxSizing: "border-box",
+  },
+  heading: {
+    fontFamily: fonts.heading,
+    fontSize: "30px",
+    fontWeight: 600,
+    color: theme.navy,
+    margin: "0 0 4px",
+  },
+  updated: { fontSize: "13.5px", color: theme.muted, marginBottom: "24px" },
+  section: { marginBottom: "26px" },
+  subheading: {
+    fontFamily: fonts.heading,
+    fontSize: "20px",
+    fontWeight: 600,
+    color: theme.navy,
+    margin: "0 0 8px",
+  },
+  text: { fontSize: "15px", lineHeight: 1.7, color: theme.navy, marginBottom: "10px" },
+  list: { margin: "0 0 10px", paddingLeft: "22px" },
+  listItem: { fontSize: "15px", lineHeight: 1.7, color: theme.navy, marginBottom: "4px" },
+  link: { color: theme.slate, fontWeight: 600, textDecoration: "underline" },
 };
