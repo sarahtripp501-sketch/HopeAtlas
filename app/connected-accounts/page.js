@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Check, Plus } from "lucide-react";
 import { supabase, getOrCreateSessionId } from "../../lib/supabase";
+import { theme, skyGradient, fonts } from "../../lib/theme";
 
 const ACCOUNT_TYPES = [
   "Apple Health",
@@ -74,7 +75,8 @@ export default function ConnectedAccountsPage() {
           {ACCOUNT_TYPES.map((type) => (
             <div key={type} style={styles.card}>
               <span style={styles.cardTitle}>{type}</span>
-              <button
+                            <button
+                aria-pressed={!!connected[type]}
                 style={{
                   ...styles.toggleButton,
                   ...(connected[type] ? styles.toggleButtonOn : {}),
@@ -105,38 +107,57 @@ export default function ConnectedAccountsPage() {
     </div>
   );
 }
-
 const styles = {
-  page: { padding: "16px", paddingBottom: "80px", maxWidth: "600px", margin: "0 auto" },
-  heading: { fontSize: "20px", fontWeight: 700, marginBottom: "4px" },
-  subheading: { fontSize: "13px", color: "#6E726A", marginBottom: "20px", lineHeight: 1.5 },
+  page: {
+    minHeight: "100vh",
+    background: skyGradient,
+    backgroundAttachment: "fixed",
+    padding: "20px 16px",
+    paddingBottom: "120px", // clears the fixed tab bar
+    maxWidth: "600px",
+    margin: "0 auto",
+    fontFamily: fonts.body,
+    color: theme.navy,
+  },
+  heading: {
+    fontFamily: fonts.heading,
+    fontSize: "28px",
+    fontWeight: 600,
+    color: theme.navy,
+    margin: "0 0 6px",
+  },
+  subheading: { fontSize: "14px", color: theme.muted, marginBottom: "20px", lineHeight: 1.55 },
   list: { display: "flex", flexDirection: "column", gap: "10px" },
   card: {
-    border: "1px solid #E1DDD2",
-    borderRadius: "10px",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "16px",
     padding: "12px 14px",
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    background: "#FCFBF8",
+    gap: "10px",
+    background: "#FFFFFF",
   },
-  cardTitle: { fontSize: "14px", fontWeight: 600 },
+  cardTitle: { fontFamily: fonts.heading, fontSize: "16px", fontWeight: 600, color: theme.navy },
   toggleButton: {
     display: "flex",
     alignItems: "center",
-    background: "#fff",
-    border: "1px solid #E1DDD2",
-    borderRadius: "8px",
-    padding: "6px 10px",
-    fontSize: "12.5px",
+    minHeight: "44px",
+    background: "#FFFFFF",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "12px",
+    padding: "8px 14px",
+    fontSize: "13px",
     fontWeight: 600,
-    color: "#6E726A",
+    fontFamily: "inherit",
+    color: theme.navy,
     cursor: "pointer",
+    flexShrink: 0,
   },
   toggleButtonOn: {
-    background: "#E1F5EE",
-    border: "1px solid #1D9E75",
-    color: "#0F6E56",
+    background: theme.goldSoft,
+    border: `1.5px solid ${theme.navy}`,
+    color: theme.navy,
   },
-  disclaimer: { fontSize: "12px", color: "#9A9A90", marginTop: "18px", lineHeight: 1.6 },
+  disclaimer: { fontSize: "12.5px", color: theme.muted, marginTop: "18px", lineHeight: 1.6 },
 };

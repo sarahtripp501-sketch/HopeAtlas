@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Palette, Globe, Accessibility, Bell } from "lucide-react";
 import { supabase, getOrCreateSessionId, getProfile } from "../../lib/supabase";
 import { sendTestEmail } from "../actions/sendTestEmail";
+import { theme as palette, skyGradient, fonts } from "../../lib/theme";
 
 const THEMES = ["Light", "Dark", "System"];
 const LANGUAGES = ["English"];
@@ -172,11 +173,11 @@ export default function PreferencesPage() {
         </div>
         <div style={styles.card}>
           <label style={styles.toggleRow}>
-            <input type="checkbox" checked={largeText} onChange={(e) => handleLargeTextChange(e.target.checked)} />
+            <input type="checkbox" style={styles.checkbox} checked={largeText} onChange={(e) => handleLargeTextChange(e.target.checked)} />
             Larger text
           </label>
           <label style={styles.toggleRow}>
-            <input type="checkbox" checked={reduceMotion} onChange={(e) => handleReduceMotionChange(e.target.checked)} />
+            <input type="checkbox" style={styles.checkbox} checked={reduceMotion} onChange={(e) => handleReduceMotionChange(e.target.checked)} />
             Reduce motion
           </label>
         </div>
@@ -189,15 +190,15 @@ export default function PreferencesPage() {
         </div>
         <div style={styles.card}>
           <label style={styles.toggleRow}>
-            <input type="checkbox" checked={notifyUpdates} onChange={(e) => setNotifyUpdates(e.target.checked)} />
+            <input type="checkbox" style={styles.checkbox} checked={notifyUpdates} onChange={(e) => setNotifyUpdates(e.target.checked)} />
             Care Circle updates
           </label>
           <label style={styles.toggleRow}>
-            <input type="checkbox" checked={notifyAppointments} onChange={(e) => setNotifyAppointments(e.target.checked)} />
+            <input type="checkbox" style={styles.checkbox} checked={notifyAppointments} onChange={(e) => setNotifyAppointments(e.target.checked)} />
             Appointment reminders
           </label>
           <label style={styles.toggleRow}>
-            <input type="checkbox" checked={notifyNewMatches} onChange={(e) => setNotifyNewMatches(e.target.checked)} />
+            <input type="checkbox" style={styles.checkbox} checked={notifyNewMatches} onChange={(e) => setNotifyNewMatches(e.target.checked)} />
             New trial and grant matches
           </label>
           <button
@@ -208,7 +209,7 @@ export default function PreferencesPage() {
             {sendingTest ? "Sending…" : profileEmail ? `Send test email to ${profileEmail}` : "Send test email"}
           </button>
           {testResult === "success" && <p style={styles.savedNote}>Test email sent to {profileEmail}!</p>}
-          {testResult === "error" && <p style={{ color: "#c00", fontSize: "12.5px", textAlign: "center", marginTop: "10px" }}>{testResultMessage}</p>}
+                    {testResult === "error" && <p style={styles.errorNote}>{testResultMessage}</p>}
         </div>
       </div>
 
@@ -219,51 +220,78 @@ export default function PreferencesPage() {
     </div>
   );
 }
-
 const styles = {
-  page: { padding: "16px", paddingBottom: "80px", maxWidth: "600px", margin: "0 auto" },
-  heading: { fontSize: "20px", fontWeight: 700, marginBottom: "20px" },
-  section: { marginBottom: "20px" },
-  sectionHeader: { display: "flex", alignItems: "center", marginBottom: "8px" },
+  page: {
+    minHeight: "100vh",
+    background: skyGradient,
+    backgroundAttachment: "fixed",
+    padding: "20px 16px",
+    paddingBottom: "120px", // clears the fixed tab bar
+    maxWidth: "600px",
+    margin: "0 auto",
+    fontFamily: fonts.body,
+    color: palette.navy,
+  },
+  heading: {
+    fontFamily: fonts.heading,
+    fontSize: "28px",
+    fontWeight: 600,
+    color: palette.navy,
+    margin: "0 0 20px",
+  },
+  section: { marginBottom: "22px" },
+  sectionHeader: { display: "flex", alignItems: "center", marginBottom: "10px", color: palette.slate },
   sectionLabel: {
     fontSize: "12px",
     fontWeight: 700,
-    letterSpacing: "0.05em",
+    letterSpacing: "0.06em",
     textTransform: "uppercase",
-    color: "#262E2A",
+    color: palette.slate,
   },
   card: {
-    border: "1px solid #E1DDD2",
-    borderRadius: "13px",
+    border: `1.5px solid ${palette.navy}`,
+    borderRadius: "20px",
     padding: "16px",
-    background: "#FCFBF8",
+    background: "#FFFFFF",
   },
   select: {
     width: "100%",
-    padding: "10px",
-    borderRadius: "8px",
-    border: "1px solid #E1DDD2",
-    fontSize: "14px",
+    minHeight: "44px",
+    padding: "10px 12px",
+    borderRadius: "12px",
+    border: `1px solid ${palette.mountain}`,
+    fontSize: "16px", // 16px stops iOS from zooming on focus
+    fontFamily: "inherit",
+    color: palette.navy,
+    background: "#FFFFFF",
     marginBottom: "8px",
+    boxSizing: "border-box",
   },
   toggleRow: {
     display: "flex",
     alignItems: "center",
-    gap: "10px",
-    fontSize: "13.5px",
-    marginBottom: "10px",
+    gap: "12px",
+    fontSize: "14.5px",
+    minHeight: "44px",
+    cursor: "pointer",
+    color: palette.navy,
   },
-  note: { fontSize: "12px", color: "#9A9A90", margin: "6px 0 0", lineHeight: 1.5 },
+  checkbox: { width: "20px", height: "20px", accentColor: palette.navy, flexShrink: 0 },
+  note: { fontSize: "12.5px", color: palette.muted, margin: "6px 0 0", lineHeight: 1.5 },
   saveButton: {
     width: "100%",
+    minHeight: "48px",
     padding: "12px",
-    borderRadius: "8px",
+    borderRadius: "14px",
     border: "none",
-    background: "#111",
-    color: "#fff",
+    background: palette.navy,
+    color: "#FFFFFF",
+    fontSize: "15px",
     fontWeight: 600,
+    fontFamily: "inherit",
     cursor: "pointer",
     marginTop: "10px",
   },
-  savedNote: { fontSize: "12.5px", color: "#1D9E75", textAlign: "center", marginTop: "10px" },
+  savedNote: { fontSize: "13px", fontWeight: 600, color: "#1F6F5C", textAlign: "center", marginTop: "10px" },
+  errorNote: { fontSize: "13px", color: "#A32D2D", textAlign: "center", marginTop: "10px" },
 };
