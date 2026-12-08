@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { ChevronDown } from "lucide-react";
+import { theme, skyGradient, fonts } from "../../../lib/theme";
 
 const QUICK_REPLIES = [
   "❤️ Thinking of you today.",
@@ -235,6 +236,12 @@ export default function FamilyViewPage() {
 
   return (
     <div style={styles.page}>
+            <div style={styles.brandRow}>
+        <span style={styles.brandName}>
+          Hope <span style={{ color: theme.slate }}>Atlas</span>
+        </span>
+      </div>
+
       <div style={styles.headerBlock}>
         <h1 style={styles.heading}>Following {patientName}'s journey</h1>
         <p style={styles.subheading}>You're viewing as {member.name}.</p>
@@ -295,7 +302,7 @@ export default function FamilyViewPage() {
 
       <div style={styles.sectionLabel}>Send encouragement</div>
       <div style={styles.replyCard}>
-        <p style={{ ...styles.cardMessage, marginBottom: "10px", color: "#6E726A" }}>
+               <p style={{ ...styles.cardMessage, marginBottom: "10px", color: theme.muted }}>
           This sends {patientName} an email and text right away, in addition to posting here.
         </p>
         <div style={styles.quickRow}>
@@ -425,7 +432,7 @@ export default function FamilyViewPage() {
               <div key={d.id} style={styles.card}>
                 <div style={styles.cardCategory}>{d.category}</div>
                 {d.signedUrl ? (
-                  <a href={d.signedUrl} target="_blank" rel="noopener noreferrer" style={styles.cardMessage}>
+                 <a href={d.signedUrl} target="_blank" rel="noopener noreferrer" style={styles.cardLink}>
                     {d.file_name}
                   </a>
                 ) : (
@@ -444,7 +451,7 @@ export default function FamilyViewPage() {
           <div style={styles.list}>
             {trials.map((t) => (
               <div key={t.id} style={styles.card}>
-                <a href={t.trial_url} target="_blank" rel="noopener noreferrer" style={styles.cardCategory}>
+                <a href={t.trial_url} target="_blank" rel="noopener noreferrer" style={styles.cardLink}>
                   {t.trial_name}
                 </a>
                 {t.match_reason && <div style={styles.cardMessage}>{t.match_reason}</div>}
@@ -461,7 +468,7 @@ export default function FamilyViewPage() {
           <div style={styles.list}>
             {financial.map((g) => (
               <div key={g.id} style={styles.card}>
-                <a href={g.url} target="_blank" rel="noopener noreferrer" style={styles.cardCategory}>
+                <a href={g.url} target="_blank" rel="noopener noreferrer" style={styles.cardLink}>
                   {g.name}
                 </a>
                 {g.desc && <div style={styles.cardMessage}>{g.desc}</div>}
@@ -496,7 +503,7 @@ export default function FamilyViewPage() {
                     key={i}
                     style={{
                       ...styles.card,
-                      background: c.role === "user" ? "#F5F2EA" : "#fff",
+                                            background: c.role === "user" ? theme.paleBlue : "#FFFFFF",
                     }}
                   >
                     <div style={styles.cardCategory}>{c.role === "user" ? "Question" : "Answer"}</div>
@@ -511,123 +518,178 @@ export default function FamilyViewPage() {
     </div>
   );
 }
-
 const styles = {
+  page: {
+    minHeight: "100vh",
+    background: skyGradient,
+    backgroundAttachment: "fixed",
+    padding: "20px 16px",
+    paddingBottom: "56px",
+    maxWidth: "600px",
+    margin: "0 auto",
+    fontFamily: fonts.body,
+    color: theme.navy,
+    boxSizing: "border-box",
+  },
+  brandRow: { marginBottom: "14px" },
+  brandName: {
+    fontFamily: fonts.heading,
+    fontSize: "20px",
+    fontWeight: 600,
+    color: theme.navy,
+  },
+  headerBlock: { marginBottom: "18px" },
+  heading: {
+    fontFamily: fonts.heading,
+    fontSize: "28px",
+    fontWeight: 600,
+    color: theme.navy,
+    margin: 0,
+    lineHeight: 1.2,
+  },
+  subheading: { fontSize: "15px", color: theme.muted, marginTop: "6px" },
   sectionHeaderRow: {
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    margin: "18px 0 8px",
+    margin: "22px 0 10px",
   },
-  smallAddButton: {
-    background: "#111",
-    color: "#fff",
-    border: "none",
+  sectionLabel: {
+    fontSize: "13px",
+    fontWeight: 700,
+    letterSpacing: "0.06em",
+    textTransform: "uppercase",
+    color: theme.slate,
+    margin: "22px 0 10px",
+  },
+  empty: { color: theme.muted, fontSize: "15.5px", textAlign: "center", marginTop: "20px" },
+  list: { display: "flex", flexDirection: "column", gap: "10px" },
+  card: {
+    border: `1.5px solid ${theme.navy}`,
     borderRadius: "16px",
-    padding: "5px 12px",
+    padding: "12px 14px",
+    background: "#FFFFFF",
+  },
+  cardCategory: {
+    fontFamily: fonts.heading,
+    fontSize: "17px",
+    fontWeight: 600,
+    color: theme.navy,
+    marginBottom: "4px",
+  },
+  cardMessage: { fontSize: "15.5px", color: theme.navy, lineHeight: 1.5 },
+  cardLink: {
+    fontFamily: fonts.heading,
+    fontSize: "17px",
+    fontWeight: 600,
+    color: theme.slate,
+    textDecoration: "underline",
+    display: "inline-block",
+    marginBottom: "4px",
+  },
+  cardDate: { fontSize: "13.5px", color: theme.muted, marginTop: "6px" },
+  smallAddButton: {
+    background: theme.navy,
+    color: "#FFFFFF",
+    border: "none",
+    borderRadius: "999px",
+    minHeight: "44px",
+    padding: "8px 16px",
     fontSize: "14px",
     fontWeight: 600,
+    fontFamily: "inherit",
     cursor: "pointer",
   },
   inlineForm: {
-    border: "1px solid #E1DDD2",
-    borderRadius: "10px",
-    padding: "12px 14px",
-    background: "#fff",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "16px",
+    padding: "14px",
+    background: "#FFFFFF",
     marginBottom: "10px",
   },
   pickedUpBadge: {
     fontSize: "13px",
     fontWeight: 700,
-    color: "#0F6E56",
-    background: "#E1F5EE",
-    padding: "3px 8px",
-    borderRadius: "12px",
+    color: theme.navy,
+    background: theme.goldSoft,
+    padding: "4px 10px",
+    borderRadius: "999px",
     flexShrink: 0,
   },
-  page: { padding: "16px", paddingBottom: "60px", maxWidth: "600px", margin: "0 auto" },
-  headerBlock: { marginBottom: "18px" },
-  heading: { fontSize: "22px", fontWeight: 700 },
-  subheading: { fontSize: "15px", color: "#6E726A", marginTop: "4px" },
-  sectionLabel: {
-    fontSize: "13.5px",
-    fontWeight: 700,
-    letterSpacing: "0.05em",
-    textTransform: "uppercase",
-    color: "#9A9A90",
-    margin: "18px 0 8px",
-  },
-  empty: { color: "#999", fontSize: "15.5px", textAlign: "center", marginTop: "20px" },
-  list: { display: "flex", flexDirection: "column", gap: "10px" },
-  card: {
-    border: "1px solid #E1DDD2",
-    borderRadius: "10px",
-    padding: "12px 14px",
-    background: "#FCFBF8",
-  },
-  cardCategory: { fontSize: "14px", fontWeight: 700, color: "#D4537E", marginBottom: "4px" },
-  cardMessage: { fontSize: "15.5px", color: "#262E2A" },
-  cardDate: { fontSize: "13.5px", color: "#9A9A90", marginTop: "6px" },
   claimButton: {
-    background: "#111",
-    color: "#fff",
+    background: theme.navy,
+    color: "#FFFFFF",
     border: "none",
-    borderRadius: "6px",
-    padding: "6px 12px",
+    borderRadius: "12px",
+    minHeight: "44px",
+    padding: "8px 14px",
     fontSize: "14px",
     fontWeight: 600,
+    fontFamily: "inherit",
     cursor: "pointer",
+    flexShrink: 0,
   },
   aiHistoryToggle: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
     width: "100%",
-    background: "none",
-    border: "1px solid #E1DDD2",
-    borderRadius: "10px",
+    minHeight: "48px",
+    background: "#FFFFFF",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "16px",
     padding: "12px 14px",
-    fontSize: "13.5px",
+    fontSize: "14.5px",
     fontWeight: 600,
-    color: "#5f6d63",
+    color: theme.navy,
     textAlign: "left",
     cursor: "pointer",
     fontFamily: "inherit",
     marginBottom: "10px",
   },
   replyCard: {
-    border: "1px solid #E1DDD2",
-    borderRadius: "12px",
-    padding: "14px",
-    background: "#FCFBF8",
-  },
-  quickRow: { display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: "10px" },
-  quickChip: {
-    background: "#fff",
-    border: "1px solid #E1DDD2",
+    border: `1.5px solid ${theme.navy}`,
     borderRadius: "20px",
-    padding: "7px 12px",
+    padding: "16px",
+    background: "#FFFFFF",
+  },
+  quickRow: { display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "12px" },
+  quickChip: {
+    background: theme.paleBlue,
+    border: `1px solid ${theme.mountain}`,
+    borderRadius: "999px",
+    minHeight: "44px",
+    padding: "8px 14px",
     fontSize: "14px",
+    color: theme.navy,
+    fontFamily: "inherit",
     cursor: "pointer",
   },
   input: {
     width: "100%",
-    padding: "10px",
+    minHeight: "44px",
+    padding: "10px 12px",
     marginBottom: "10px",
-    borderRadius: "8px",
-    border: "1px solid #E1DDD2",
-    fontSize: "15.5px",
+    borderRadius: "12px",
+    border: `1px solid ${theme.mountain}`,
+    fontSize: "16px", // 16px stops iOS from zooming on focus
     fontFamily: "inherit",
+    color: theme.navy,
+    background: "#FFFFFF",
+    boxSizing: "border-box",
   },
   saveButton: {
     width: "100%",
-    padding: "10px",
-    borderRadius: "8px",
+    minHeight: "48px",
+    padding: "12px",
+    borderRadius: "14px",
     border: "none",
-    background: "#111",
-    color: "#fff",
+    background: theme.navy,
+    color: "#FFFFFF",
+    fontSize: "15px",
     fontWeight: 600,
+    fontFamily: "inherit",
     cursor: "pointer",
   },
-  sentNote: { fontSize: "14px", color: "#1D9E75", marginTop: "8px", textAlign: "center" },
+  sentNote: { fontSize: "14px", fontWeight: 600, color: "#1F6F5C", marginTop: "10px", textAlign: "center" },
 };
