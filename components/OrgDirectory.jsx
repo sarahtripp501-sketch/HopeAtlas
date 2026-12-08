@@ -6,6 +6,7 @@ import { TYPES, CATS, ORGS } from "../lib/orgData";
 import { getSavedOrgs, saveOrg, unsaveOrg, getOrCreateSessionId, getCustomOrgs, getOrgVerifications } from "../lib/supabase";
 import ReportIssueButton from "./ReportIssueButton";
 import CancerTypePicker from "./CancerTypePicker";
+import { theme, fonts } from "../lib/theme";
 
 const CAT_ICONS = {
   support: <Heart size={13} />, financial: <HandCoins size={13} />,
@@ -87,12 +88,12 @@ export default function OrgDirectory() {
   return (
     <div className="org">
       <div className="wrap">
-        <h2
+               <h2
           style={{
-            fontFamily: "var(--font-fraunces), serif",
-            fontWeight: 500,
-            fontSize: "19px",
-            color: "#2A2622",
+            fontFamily: fonts.heading,
+            fontWeight: 600,
+            fontSize: "22px",
+            color: theme.navy,
             margin: "0 0 6px",
           }}
         >

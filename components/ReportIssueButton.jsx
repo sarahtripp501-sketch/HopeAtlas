@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Flag, X } from "lucide-react";
 import { supabase, getOrCreateSessionId } from "../lib/supabase";
 import { sendReportEmail } from "../app/actions/sendEmail";
+import { theme, fonts } from "../lib/theme";
 
 const ISSUE_TYPES = [
   "Outdated info",
@@ -48,8 +49,13 @@ export default function ReportIssueButton({ resourceName, resourceUrl }) {
 
   return (
     <>
-      <button style={styles.reportButton} onClick={() => setShowForm(true)} title="Report an issue">
-        <Flag size={13} />
+            <button
+        style={styles.reportButton}
+        onClick={() => setShowForm(true)}
+        title="Report an issue"
+        aria-label="Report an issue"
+      >
+        <Flag size={16} />
       </button>
 
       {showForm && (
@@ -57,7 +63,7 @@ export default function ReportIssueButton({ resourceName, resourceUrl }) {
           <div style={styles.formCard} onClick={(e) => e.stopPropagation()}>
             <div style={styles.formHeader}>
               <span style={styles.formTitle}>Report an issue</span>
-              <button style={styles.closeButton} onClick={() => setShowForm(false)}>
+                           <button style={styles.closeButton} onClick={() => setShowForm(false)} aria-label="Close">
                 <X size={18} />
               </button>
             </div>
@@ -94,20 +100,24 @@ export default function ReportIssueButton({ resourceName, resourceUrl }) {
     </>
   );
 }
-
 const styles = {
   reportButton: {
-    background: "none",
-    border: "1px solid #E1DDD2",
-    borderRadius: "6px",
-    padding: "4px 6px",
+    background: "#FFFFFF",
+    border: `1px solid ${theme.mountain}`,
+    borderRadius: "10px",
+    width: "36px",
+    height: "36px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
     cursor: "pointer",
-    color: "#9A9A90",
+    color: theme.slate,
+    flexShrink: 0,
   },
   overlay: {
     position: "fixed",
     inset: 0,
-    background: "rgba(0,0,0,0.4)",
+    background: "rgba(28,43,72,0.55)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -115,34 +125,54 @@ const styles = {
     padding: "20px",
   },
   formCard: {
-    background: "#fff",
-    borderRadius: "12px",
+    background: "#EEF3F8",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "20px",
     padding: "20px",
     width: "100%",
     maxWidth: "360px",
+    fontFamily: fonts.body,
+    color: theme.navy,
   },
   formHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" },
-  formTitle: { fontWeight: 700, fontSize: "15px" },
-  closeButton: { background: "none", border: "none", cursor: "pointer" },
-  resourceLabel: { fontSize: "13px", color: "#6E726A", marginBottom: "10px" },
+  formTitle: { fontFamily: fonts.heading, fontWeight: 600, fontSize: "20px", color: theme.navy },
+  closeButton: {
+    background: "none",
+    border: "none",
+    cursor: "pointer",
+    color: theme.navy,
+    width: "44px",
+    height: "44px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  resourceLabel: { fontSize: "14px", fontWeight: 600, color: theme.slate, marginBottom: "10px" },
   input: {
     width: "100%",
-    padding: "10px",
+    minHeight: "44px",
+    padding: "10px 12px",
     marginBottom: "10px",
-    borderRadius: "8px",
-    border: "1px solid #E1DDD2",
-    fontSize: "13.5px",
+    borderRadius: "12px",
+    border: `1px solid ${theme.mountain}`,
+    fontSize: "16px", // 16px stops iOS from zooming on focus
     fontFamily: "inherit",
+    color: theme.navy,
+    background: "#FFFFFF",
+    boxSizing: "border-box",
   },
   saveButton: {
     width: "100%",
-    padding: "10px",
-    borderRadius: "8px",
+    minHeight: "48px",
+    padding: "12px",
+    borderRadius: "14px",
     border: "none",
-    background: "#111",
-    color: "#fff",
+    background: theme.navy,
+    color: "#FFFFFF",
+    fontSize: "15px",
     fontWeight: 600,
+    fontFamily: "inherit",
     cursor: "pointer",
   },
-  thankYou: { fontSize: "13.5px", color: "#1D9E75", textAlign: "center", padding: "10px 0" },
+  thankYou: { fontSize: "14.5px", fontWeight: 600, color: "#1F6F5C", textAlign: "center", padding: "10px 0" },
 };
