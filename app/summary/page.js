@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Printer, ArrowLeft } from "lucide-react";
 import { supabase, getOrCreateSessionId, getProfile, getSavedOrgs } from "../../lib/supabase";
+import { theme, skyGradient, fonts } from "../../lib/theme";
 
 const SEVERITY_LEVELS = [
   { level: 1, emoji: "😊", label: "Mild" },
@@ -70,11 +71,13 @@ export default function SummaryPage() {
   }
 
   return (
-    <div style={styles.page}>
+        <div className="summary-page" style={styles.page}>
       <style>{`
         @media print {
           .no-print { display: none !important; }
+          nav, header { display: none !important; }
           body { background: #fff !important; }
+          .summary-page { background: #fff !important; padding: 0 !important; }
         }
       `}</style>
 
@@ -281,71 +284,85 @@ function Field({ label, value }) {
     </div>
   );
 }
-
 const styles = {
-  page: { minHeight: "100vh", background: "#FAF6F0", padding: "16px", paddingBottom: "60px" },
+  page: {
+    minHeight: "100vh",
+    background: skyGradient,
+    backgroundAttachment: "fixed",
+    padding: "16px",
+    paddingBottom: "120px", // clears the fixed tab bar
+    fontFamily: fonts.body,
+  },
   toolbar: {
     maxWidth: "700px",
     margin: "0 auto 16px",
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: "10px",
   },
   backLink: {
     display: "flex",
     alignItems: "center",
-    fontSize: "13px",
+    minHeight: "44px",
+    fontSize: "14px",
     fontWeight: 600,
-    color: "#2B4339",
-    textDecoration: "none",
+    color: theme.slate,
+    textDecoration: "underline",
   },
   printButton: {
     display: "flex",
     alignItems: "center",
+    minHeight: "44px",
     padding: "9px 16px",
-    borderRadius: "8px",
+    borderRadius: "14px",
     border: "none",
-    background: "#2B4339",
-    color: "#FAF6F0",
-    fontSize: "13px",
+    background: theme.navy,
+    color: "#FFFFFF",
+    fontSize: "14px",
     fontWeight: 600,
+    fontFamily: "inherit",
     cursor: "pointer",
   },
   sheet: {
     maxWidth: "700px",
     margin: "0 auto",
-    background: "#fff",
-    borderRadius: "10px",
-    padding: "32px",
-    color: "#1a1a1a",
-    fontFamily: "'Public Sans', -apple-system, sans-serif",
+    background: "#FFFFFF",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "20px",
+    padding: "28px",
+    color: theme.navy,
+    fontFamily: fonts.body,
   },
-  title: { fontSize: "24px", fontWeight: 700, margin: 0 },
-  generatedDate: { fontSize: "12.5px", color: "#777", marginTop: "4px", marginBottom: "10px" },
-  intro: { fontSize: "13px", color: "#555", lineHeight: 1.5, marginBottom: "22px" },
+  title: { fontFamily: fonts.heading, fontSize: "30px", fontWeight: 600, margin: 0, color: theme.navy },
+  generatedDate: { fontSize: "13px", color: theme.muted, marginTop: "4px", marginBottom: "10px" },
+  intro: { fontSize: "14px", color: theme.muted, lineHeight: 1.6, marginBottom: "22px" },
   section: { marginBottom: "22px" },
   sectionTitle: {
-    fontSize: "14px",
+    fontSize: "13px",
     fontWeight: 700,
     textTransform: "uppercase",
-    letterSpacing: "0.04em",
-    color: "#333",
-    borderBottom: "1px solid #ddd",
+    letterSpacing: "0.06em",
+    color: theme.slate,
+    borderBottom: `1.5px solid ${theme.navy}`,
     paddingBottom: "6px",
     marginBottom: "10px",
   },
-  fieldRow: { fontSize: "13.5px", color: "#222", marginBottom: "4px" },
+  fieldRow: { fontSize: "14.5px", color: theme.navy, marginBottom: "4px" },
   fieldLabel: { fontWeight: 600 },
-  plainText: { fontSize: "13.5px", color: "#222", margin: 0 },
-  plainList: { fontSize: "13.5px", color: "#222", margin: 0, paddingLeft: "20px", lineHeight: 1.7 },
-  emptyText: { fontSize: "13px", color: "#999", margin: 0 },
+  plainText: { fontSize: "14.5px", color: theme.navy, margin: 0 },
+  plainList: { fontSize: "14.5px", color: theme.navy, margin: 0, paddingLeft: "20px", lineHeight: 1.7 },
+  emptyText: { fontSize: "14px", color: theme.muted, margin: 0 },
   monthSelect: {
-    fontSize: "13px",
+    fontSize: "16px",
+    minHeight: "44px",
     padding: "6px 10px",
-    borderRadius: "6px",
-    border: "1px solid #ccc",
+    borderRadius: "12px",
+    border: `1px solid ${theme.mountain}`,
     marginBottom: "10px",
     fontFamily: "inherit",
+    color: theme.navy,
+    background: "#FFFFFF",
   },
-  disclaimer: { fontSize: "11.5px", color: "#999", marginTop: "20px", lineHeight: 1.5 },
+  disclaimer: { fontSize: "12.5px", color: theme.muted, marginTop: "20px", lineHeight: 1.5 },
 };

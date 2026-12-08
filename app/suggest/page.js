@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { theme, skyGradient, fonts } from "../../lib/theme";
 
 export default function SuggestPage() {
   const [name, setName] = useState("");
@@ -35,6 +36,7 @@ export default function SuggestPage() {
   }
 
   return (
+        <div style={styles.page}>
     <div style={styles.wrap}>
       <h1 style={styles.h1}>Suggest an organization</h1>
       <p style={styles.sub}>
@@ -74,40 +76,57 @@ export default function SuggestPage() {
 
         {status.state === "success" && <p style={styles.success}>{status.message}</p>}
         {status.state === "error" && <p style={styles.error}>{status.message}</p>}
-      </form>
+            </form>
+    </div>
     </div>
   );
 }
 
 const styles = {
+  page: { minHeight: "100vh", background: skyGradient, backgroundAttachment: "fixed" },
   wrap: {
     maxWidth: "560px",
     margin: "0 auto",
-    padding: "40px 20px",
-    fontFamily: "system-ui, sans-serif",
+    padding: "24px 16px 120px", // clears the fixed tab bar
+    fontFamily: fonts.body,
+    color: theme.navy,
   },
-  h1: { fontSize: "22px", marginBottom: "6px" },
-  sub: { fontSize: "14px", color: "#666", marginBottom: "24px" },
-  form: { display: "flex", flexDirection: "column", gap: "16px" },
-  label: { display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px", fontWeight: 600, color: "#333" },
+  h1: { fontFamily: fonts.heading, fontSize: "28px", fontWeight: 600, color: theme.navy, margin: "0 0 6px" },
+  sub: { fontSize: "14px", color: theme.muted, marginBottom: "20px", lineHeight: 1.55 },
+  form: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "16px",
+    background: "#FFFFFF",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "20px",
+    padding: "18px",
+  },
+  label: { display: "flex", flexDirection: "column", gap: "6px", fontSize: "13.5px", fontWeight: 600, color: theme.navy },
   input: {
     fontFamily: "inherit",
-    fontSize: "14px",
+    fontSize: "16px", // 16px stops iOS from zooming on focus
     fontWeight: 400,
+    minHeight: "44px",
     padding: "10px 12px",
-    borderRadius: "8px",
-    border: "1px solid #ccc",
+    borderRadius: "12px",
+    border: `1px solid ${theme.mountain}`,
+    background: "#FFFFFF",
+    color: theme.navy,
+    width: "100%",
+    boxSizing: "border-box",
   },
   button: {
-    fontSize: "14px",
+    fontSize: "15px",
     fontWeight: 600,
-    padding: "10px 16px",
-    borderRadius: "8px",
+    minHeight: "48px",
+    padding: "12px 16px",
+    borderRadius: "14px",
     border: "none",
-    background: "#2C5F55",
-    color: "#fff",
+    background: theme.navy,
+    color: "#FFFFFF",
     cursor: "pointer",
   },
-  success: { fontSize: "13px", color: "#1a7f37" },
-  error: { fontSize: "13px", color: "#c0392b" },
+  success: { fontSize: "14px", fontWeight: 600, color: "#1F6F5C", margin: 0 },
+  error: { fontSize: "13.5px", color: "#A32D2D", margin: 0 },
 };

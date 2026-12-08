@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Plus, X, Pencil, Trash2, TrendingUp } from "lucide-react";
 import { supabase, getOrCreateSessionId } from "../../lib/supabase";
+import { theme, skyGradient, fonts } from "../../lib/theme";
 
 const SYMPTOM_OPTIONS = [
   "Fatigue",
@@ -42,7 +43,7 @@ function TrendChart({ data }) {
 
   const width = 320;
   const height = 150;
-  const paddingLeft = 26;
+  const paddingLeft = 32;
   const paddingRight = 10;
   const paddingTop = 10;
   const paddingBottom = 26;
@@ -68,15 +69,15 @@ function TrendChart({ data }) {
           const y = yForSeverity(sv.level);
           return (
             <g key={sv.level}>
-              <line x1={paddingLeft} y1={y} x2={width - paddingRight} y2={y} stroke="#E5DFD2" strokeWidth="1" />
-              <text x={paddingLeft - 6} y={y + 4} fontSize="9" textAnchor="end" fill="#9a9488">
+              <line x1={paddingLeft} y1={y} x2={width - paddingRight} y2={y} stroke={theme.track} strokeWidth="1" />
+              <text x={paddingLeft - 6} y={y + 4} fontSize="12" textAnchor="end" fill={theme.muted}>
                 {sv.emoji}
               </text>
             </g>
           );
         })}
 
-        <path d={pathD} fill="none" stroke="#B86F4E" strokeWidth="2" />
+        <path d={pathD} fill="none" stroke={theme.slate} strokeWidth="2" />
 
         {points.map((p, i) => (
           <circle
@@ -84,8 +85,8 @@ function TrendChart({ data }) {
             cx={p.x}
             cy={p.y}
             r={activeIndex === i ? 5 : 3.5}
-            fill="#B86F4E"
-            stroke="#FAF6F0"
+            fill={theme.slate}
+            stroke="#FFFFFF"
             strokeWidth="1.5"
             style={{ cursor: "pointer" }}
             onClick={() => setActiveIndex(activeIndex === i ? null : i)}
@@ -97,7 +98,7 @@ function TrendChart({ data }) {
           const d = new Date(p.date + "T00:00:00");
           const label = d.toLocaleDateString("en-US", { month: "numeric", day: "numeric" });
           return (
-            <text key={i} x={p.x} y={height - 6} fontSize="9" textAnchor="middle" fill="#9a9488">
+            <text key={i} x={p.x} y={height - 6} fontSize="12" textAnchor="middle" fill={theme.muted}>
               {label}
             </text>
           );
@@ -268,14 +269,14 @@ export default function SymptomsPage() {
       <div style={styles.wrap}>
         <div style={styles.header}>
           <div>
-            <span style={styles.eyebrow}>My Journey</span>
+      
             <h1 style={styles.heading}>Symptom Tracker</h1>
             <p style={styles.subheading}>
               A quick daily check-in on how you're feeling — this builds a real record to bring
               to appointments, and rolls into your printable Care Summary automatically.
             </p>
           </div>
-          <button style={styles.addButton} onClick={openNewForm}>
+                    <button style={styles.addButton} onClick={openNewForm} aria-label="Add check-in">
             <Plus size={20} />
           </button>
         </div>
@@ -356,7 +357,8 @@ export default function SymptomsPage() {
                           <button
                             key={sv.level}
                             type="button"
-                            title={sv.label}
+                                                        title={sv.label}
+                            aria-label={sv.label}
                             onClick={() => setSeverity(symptom, sv.level)}
                             style={{
                               ...styles.severityButton,
@@ -482,67 +484,194 @@ export default function SymptomsPage() {
     </div>
   );
 }
-
 const styles = {
-  page: { minHeight: "100vh", background: "#FAF6F0" },
-  wrap: { padding: "16px", paddingBottom: "80px", maxWidth: "600px", margin: "0 auto", fontFamily: "var(--font-work-sans), -apple-system, sans-serif" },
-  header: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px", marginBottom: "18px" },
-  eyebrow: {
-    fontFamily: "var(--font-plex-mono), monospace",
-    fontSize: "11px",
-    letterSpacing: "0.08em",
-    textTransform: "uppercase",
-    color: "#7C9885",
-    display: "block",
-    marginBottom: "4px",
+  page: { minHeight: "100vh", background: skyGradient, backgroundAttachment: "fixed" },
+  wrap: {
+    padding: "20px 16px",
+    paddingBottom: "120px", // clears the fixed tab bar
+    maxWidth: "600px",
+    margin: "0 auto",
+    fontFamily: fonts.body,
+    color: theme.navy,
   },
-  heading: { fontFamily: "var(--font-fraunces), serif", fontWeight: 500, fontSize: "24px", color: "#2A2622", margin: 0 },
-  subheading: { fontSize: "13px", color: "#5f6d63", marginTop: "6px", lineHeight: 1.5, maxWidth: "440px" },
-  addButton: { background: "#FFFFFF", border: "1px solid #E5DFD2", borderRadius: "8px", padding: "6px 10px", cursor: "pointer", color: "#2B4339", flexShrink: 0 },
-  formOverlay: { position: "fixed", inset: 0, background: "rgba(42,38,34,0.45)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 50, padding: "16px" },
-  formCard: { background: "#FAF6F0", borderRadius: "12px", padding: "20px", width: "100%", maxWidth: "420px", maxHeight: "88vh", overflowY: "auto" },
+  header: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px", marginBottom: "18px" },
+  heading: { fontFamily: fonts.heading, fontWeight: 600, fontSize: "28px", color: theme.navy, margin: 0 },
+  subheading: { fontSize: "14px", color: theme.muted, marginTop: "6px", lineHeight: 1.5, maxWidth: "440px" },
+  addButton: {
+    background: theme.navy,
+    border: "none",
+    borderRadius: "14px",
+    width: "44px",
+    height: "44px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    cursor: "pointer",
+    color: theme.gold,
+    flexShrink: 0,
+  },
+  formOverlay: {
+    position: "fixed",
+    inset: 0,
+    background: "rgba(28,43,72,0.55)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 50,
+    padding: "16px",
+  },
+  formCard: {
+    background: "#EEF3F8",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "20px",
+    padding: "20px",
+    width: "100%",
+    maxWidth: "420px",
+    maxHeight: "88vh",
+    overflowY: "auto",
+  },
   formHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" },
-  formTitle: { fontFamily: "var(--font-fraunces), serif", fontWeight: 500, fontSize: "17px", color: "#2A2622" },
-  closeButton: { background: "none", border: "none", cursor: "pointer", color: "#5f6d63" },
-  fieldLabel: { fontSize: "12.5px", fontWeight: 600, color: "#5f6d63", display: "block", marginBottom: "6px", marginTop: "12px" },
-  input: { width: "100%", padding: "10px", marginBottom: "6px", borderRadius: "8px", border: "1px solid #E5DFD2", fontSize: "14px", background: "#FFFFFF", color: "#2A2622", fontFamily: "inherit" },
+  formTitle: { fontFamily: fonts.heading, fontWeight: 600, fontSize: "20px", color: theme.navy },
+  closeButton: {
+    background: "none",
+    border: "none",
+    cursor: "pointer",
+    color: theme.navy,
+    width: "44px",
+    height: "44px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  fieldLabel: { fontSize: "13px", fontWeight: 600, color: theme.navy, display: "block", marginBottom: "6px", marginTop: "12px" },
+  input: {
+    width: "100%",
+    minHeight: "44px",
+    padding: "10px 12px",
+    marginBottom: "6px",
+    borderRadius: "12px",
+    border: `1px solid ${theme.mountain}`,
+    fontSize: "16px", // 16px stops iOS from zooming on focus
+    background: "#FFFFFF",
+    color: theme.navy,
+    fontFamily: "inherit",
+    boxSizing: "border-box",
+  },
   chipWrap: { display: "flex", flexWrap: "wrap", gap: "8px" },
-  chip: { padding: "8px 14px", borderRadius: "20px", border: "1px solid #E5DFD2", background: "#FFFFFF", color: "#2A2622", fontSize: "13px", fontWeight: 500, cursor: "pointer", fontFamily: "inherit" },
-  chipOn: { background: "#2B4339", borderColor: "#2B4339", color: "#FAF6F0" },
-  chipAdd: { padding: "8px 14px", borderRadius: "20px", border: "1px dashed #B9C7BC", background: "transparent", color: "#5f6d63", fontSize: "13px", fontWeight: 500, cursor: "pointer", fontFamily: "inherit" },
+  chip: {
+    minHeight: "44px",
+    padding: "8px 14px",
+    borderRadius: "999px",
+    border: `1.5px solid ${theme.navy}`,
+    background: "#FFFFFF",
+    color: theme.navy,
+    fontSize: "14px",
+    fontWeight: 500,
+    cursor: "pointer",
+    fontFamily: "inherit",
+  },
+  chipOn: { background: theme.navy, border: `1.5px solid ${theme.navy}`, color: "#FFFFFF" },
+  chipAdd: {
+    minHeight: "44px",
+    padding: "8px 14px",
+    borderRadius: "999px",
+    border: `1.5px dashed ${theme.slate}`,
+    background: "transparent",
+    color: theme.slate,
+    fontSize: "14px",
+    fontWeight: 600,
+    cursor: "pointer",
+    fontFamily: "inherit",
+  },
   customInputRow: { display: "flex", gap: "6px", alignItems: "center" },
-  customInput: { padding: "7px 10px", borderRadius: "8px", border: "1px solid #E5DFD2", fontSize: "13px", fontFamily: "inherit", width: "120px" },
-  customInputConfirm: { padding: "7px 12px", borderRadius: "8px", border: "none", background: "#2B4339", color: "#FAF6F0", fontSize: "12.5px", fontWeight: 600, cursor: "pointer" },
-  severitySection: { marginTop: "16px", display: "flex", flexDirection: "column", gap: "14px" },
-  severityRow: { background: "#FFFFFF", border: "1px solid #E5DFD2", borderRadius: "10px", padding: "10px 12px" },
-  severityRowLabel: { fontSize: "13.5px", fontWeight: 600, color: "#2A2622", marginBottom: "8px" },
+  customInput: {
+    minHeight: "44px",
+    padding: "8px 12px",
+    borderRadius: "12px",
+    border: `1px solid ${theme.mountain}`,
+    fontSize: "16px",
+    fontFamily: "inherit",
+    width: "150px",
+    boxSizing: "border-box",
+    color: theme.navy,
+  },
+  customInputConfirm: {
+    minHeight: "44px",
+    padding: "8px 14px",
+    borderRadius: "12px",
+    border: "none",
+    background: theme.navy,
+    color: "#FFFFFF",
+    fontSize: "14px",
+    fontWeight: 600,
+    cursor: "pointer",
+  },
+  severitySection: { marginTop: "16px", display: "flex", flexDirection: "column", gap: "12px" },
+  severityRow: { background: "#FFFFFF", border: `1px solid ${theme.mountain}`, borderRadius: "14px", padding: "10px 12px" },
+  severityRowLabel: { fontSize: "14.5px", fontWeight: 600, color: theme.navy, marginBottom: "8px" },
   severityScale: { display: "flex", gap: "6px" },
-  severityButton: { flex: 1, padding: "6px 0", borderRadius: "8px", border: "1px solid #E5DFD2", background: "#FAF6F0", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" },
-  severityButtonOn: { background: "#EDF2EC", border: "2px solid #2B4339" },
-  severityCurrentLabel: { fontSize: "11.5px", color: "#7C9885", marginTop: "6px", textAlign: "center", fontWeight: 600 },
-  saveButton: { width: "100%", padding: "11px", borderRadius: "8px", border: "none", background: "#2B4339", color: "#FAF6F0", fontWeight: 600, cursor: "pointer", marginTop: "16px" },
-  empty: { color: "#9a9488", fontSize: "14px", textAlign: "center", marginTop: "40px" },
+  severityButton: {
+    flex: 1,
+    minHeight: "44px",
+    padding: "6px 0",
+    borderRadius: "12px",
+    border: `1px solid ${theme.mountain}`,
+    background: theme.paleBlue,
+    cursor: "pointer",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  severityButtonOn: { background: theme.goldSoft, border: `2px solid ${theme.navy}` },
+  severityCurrentLabel: { fontSize: "12.5px", color: theme.slate, marginTop: "6px", textAlign: "center", fontWeight: 600 },
+  saveButton: {
+    width: "100%",
+    minHeight: "48px",
+    padding: "12px",
+    borderRadius: "14px",
+    border: "none",
+    background: theme.navy,
+    color: "#FFFFFF",
+    fontSize: "15px",
+    fontWeight: 600,
+    fontFamily: "inherit",
+    cursor: "pointer",
+    marginTop: "16px",
+  },
+  empty: { color: theme.muted, fontSize: "14px", textAlign: "center", marginTop: "40px" },
   list: { display: "flex", flexDirection: "column", gap: "10px" },
-  card: { border: "1px solid #E5DFD2", borderRadius: "10px", padding: "12px 14px", background: "#FFFFFF", cursor: "pointer" },
+  card: { border: `1.5px solid ${theme.navy}`, borderRadius: "16px", padding: "12px 14px", background: "#FFFFFF", cursor: "pointer" },
   cardTop: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" },
-  cardDate: { fontSize: "13px", fontWeight: 700, color: "#2A2622" },
-  iconButton: { background: "#FCFBF8", border: "1px solid #E5DFD2", borderRadius: "6px", padding: "5px 7px", cursor: "pointer", color: "#5f6d63" },
+  cardDate: { fontFamily: fonts.heading, fontSize: "16px", fontWeight: 600, color: theme.navy },
+  iconButton: {
+    background: "#FFFFFF",
+    border: `1px solid ${theme.mountain}`,
+    borderRadius: "10px",
+    width: "40px",
+    height: "40px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    cursor: "pointer",
+    color: theme.navy,
+  },
   cardChipRow: { display: "flex", flexWrap: "wrap", gap: "6px" },
-  cardChip: { fontSize: "12px", background: "#F5F2EA", borderRadius: "12px", padding: "4px 10px", color: "#2A2622" },
-  cardEmpty: { fontSize: "12.5px", color: "#9a9488", margin: 0 },
-  cardNote: { fontSize: "12.5px", color: "#5f6d63", marginTop: "8px", lineHeight: 1.4 },
+  cardChip: { fontSize: "13px", background: theme.paleBlue, borderRadius: "999px", padding: "4px 10px", color: theme.navy },
+  cardEmpty: { fontSize: "13px", color: theme.muted, margin: 0 },
+  cardNote: { fontSize: "13.5px", color: theme.muted, marginTop: "8px", lineHeight: 1.5 },
   trendToggle: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
     width: "100%",
+    minHeight: "48px",
     background: "#FFFFFF",
-    border: "1px solid #E5DFD2",
-    borderRadius: "10px",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "16px",
     padding: "12px 14px",
-    fontSize: "13.5px",
+    fontSize: "14.5px",
     fontWeight: 600,
-    color: "#2B4339",
+    color: theme.navy,
     textAlign: "left",
     cursor: "pointer",
     fontFamily: "inherit",
@@ -550,20 +679,23 @@ const styles = {
   },
   trendCard: {
     background: "#FFFFFF",
-    border: "1px solid #E5DFD2",
-    borderRadius: "12px",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "20px",
     padding: "14px",
     marginBottom: "18px",
   },
   trendSelect: {
     width: "100%",
+    minHeight: "44px",
     padding: "8px 10px",
-    borderRadius: "8px",
-    border: "1px solid #E5DFD2",
-    fontSize: "13.5px",
+    borderRadius: "12px",
+    border: `1px solid ${theme.mountain}`,
+    fontSize: "16px",
     marginBottom: "10px",
     fontFamily: "inherit",
+    color: theme.navy,
+    background: "#FFFFFF",
   },
-  trendEmpty: { fontSize: "12.5px", color: "#9a9488", textAlign: "center", padding: "20px 0", margin: 0 },
-  trendActiveCaption: { fontSize: "12.5px", color: "#5f6d63", textAlign: "center", marginTop: "6px" },
+  trendEmpty: { fontSize: "13.5px", color: theme.muted, textAlign: "center", padding: "20px 0", margin: 0 },
+  trendActiveCaption: { fontSize: "13.5px", color: theme.navy, textAlign: "center", marginTop: "6px" },
 };

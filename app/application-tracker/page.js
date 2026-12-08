@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Plus, X, Pencil, Trash2, Star, Check, Square, CheckSquare } from "lucide-react";
 import { supabase, getOrCreateSessionId } from "../../lib/supabase";
+import { theme, skyGradient, fonts } from "../../lib/theme";
 
 const TYPE_OPTIONS = ["Clinical Trial", "Grant", "Financial Assistance", "Other"];
 const STATUS_OPTIONS = ["Not started", "In progress", "Submitted", "Awarded", "Denied"];
@@ -10,7 +11,7 @@ const STATUS_OPTIONS = ["Not started", "In progress", "Submitted", "Awarded", "D
 // A short celebratory burst when something gets marked Awarded — pure CSS
 // animation, no external library needed for a ~2 second flourish.
 function ConfettiBurst() {
-  const colors = ["#B86F4E", "#C9A227", "#2B4339", "#7C9885", "#D4537E", "#3F628F"];
+    const colors = [theme.gold, theme.mountain, theme.slate, theme.navy, "#F7D58B", "#9A3B5B"];
   const pieces = Array.from({ length: 60 }, (_, i) => ({
     id: i,
     left: Math.random() * 100,
@@ -197,7 +198,7 @@ export default function ApplicationTrackerPage() {
             <a href="/resources" style={styles.subheadingLink}>Resources</a> to add it here automatically.
           </p>
         </div>
-        <button style={styles.addButton} onClick={openNewForm}>
+                <button style={styles.addButton} onClick={openNewForm} aria-label="Add application">
           <Plus size={20} />
         </button>
       </div>
@@ -355,10 +356,10 @@ function AppCard({ a, onEdit, onDelete, onToggleItem }) {
               style={styles.checklistRow}
               onClick={() => onToggleItem(item.id)}
             >
-              {item.done ? (
-                <CheckSquare size={16} color="#2C5F55" />
+                           {item.done ? (
+                <CheckSquare size={22} color={theme.slate} />
               ) : (
-                <Square size={16} color="#9A9A90" />
+                <Square size={22} color={theme.muted} />
               )}
               <span style={item.done ? styles.checklistDone : styles.checklistText}>
                 {item.text}
@@ -370,124 +371,143 @@ function AppCard({ a, onEdit, onDelete, onToggleItem }) {
     </div>
   );
 }
-
 const styles = {
-  page: { padding: "16px", paddingBottom: "80px", maxWidth: "600px", margin: "0 auto" },
-  header: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    gap: "12px",
-    marginBottom: "16px",
+  page: {
+    minHeight: "100vh",
+    background: skyGradient,
+    backgroundAttachment: "fixed",
+    padding: "20px 16px",
+    paddingBottom: "120px", // clears the fixed tab bar
+    maxWidth: "600px",
+    margin: "0 auto",
+    fontFamily: fonts.body,
+    color: theme.navy,
   },
-  heading: { fontSize: "20px", fontWeight: 700 },
-  subheading: { fontSize: "13px", color: "#6E726A", marginTop: "4px", lineHeight: 1.5 },
-  subheadingLink: { color: "#3F628F", fontWeight: 600 },
+  header: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px", marginBottom: "18px" },
+  heading: { fontFamily: fonts.heading, fontSize: "28px", fontWeight: 600, color: theme.navy, margin: 0 },
+  subheading: { fontSize: "14px", color: theme.muted, marginTop: "6px", lineHeight: 1.55 },
+  subheadingLink: { color: theme.slate, fontWeight: 600, textDecoration: "underline" },
   addButton: {
-    background: "#FCFBF8",
-    border: "1px solid #E1DDD2",
-    borderRadius: "8px",
-    padding: "6px 10px",
+    background: theme.navy,
+    border: "none",
+    borderRadius: "14px",
+    width: "44px",
+    height: "44px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
     cursor: "pointer",
+    color: theme.gold,
+    flexShrink: 0,
   },
   formOverlay: {
     position: "fixed",
     inset: 0,
-    background: "rgba(0,0,0,0.4)",
+    background: "rgba(28,43,72,0.55)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     zIndex: 50,
+    padding: "16px",
   },
   formCard: {
-    background: "#fff",
-    borderRadius: "12px",
+    background: "#EEF3F8",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "20px",
     padding: "20px",
-    width: "90%",
-    maxWidth: "360px",
+    width: "100%",
+    maxWidth: "380px",
     maxHeight: "85vh",
     overflowY: "auto",
   },
   formHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" },
-  formTitle: { fontWeight: 700, fontSize: "16px" },
-  closeButton: { background: "none", border: "none", cursor: "pointer" },
-  input: {
-    width: "100%",
-    padding: "10px",
-    marginBottom: "10px",
-    borderRadius: "8px",
-    border: "1px solid #E1DDD2",
-    fontSize: "14px",
-    fontFamily: "inherit",
-  },
-  saveButton: {
-    width: "100%",
-    padding: "10px",
-    borderRadius: "8px",
+  formTitle: { fontFamily: fonts.heading, fontWeight: 600, fontSize: "20px", color: theme.navy },
+  closeButton: {
+    background: "none",
     border: "none",
-    background: "#111",
-    color: "#fff",
-    fontWeight: 600,
     cursor: "pointer",
-  },
-  empty: { color: "#999", fontSize: "14px", textAlign: "center", marginTop: "40px" },
-  sectionLabel: {
-    fontSize: "12px",
-    fontWeight: 700,
-    letterSpacing: "0.05em",
-    textTransform: "uppercase",
-    color: "#9A9A90",
-    marginBottom: "8px",
-  },
-  list: { display: "flex", flexDirection: "column", gap: "10px" },
-  card: {
-    border: "1px solid #E1DDD2",
-    borderRadius: "10px",
-    padding: "12px 14px",
-    background: "#FCFBF8",
-  },
-  cardTop: {
-    display: "flex",
-    alignItems: "flex-start",
-    gap: "10px",
-  },
-  iconBox: {
-    width: "30px",
-    height: "30px",
-    borderRadius: "8px",
-    background: "#F5F2EA",
+    color: theme.navy,
+    width: "44px",
+    height: "44px",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    color: "#2C5F55",
+  },
+  input: {
+    width: "100%",
+    minHeight: "44px",
+    padding: "10px 12px",
+    marginBottom: "10px",
+    borderRadius: "12px",
+    border: `1px solid ${theme.mountain}`,
+    fontSize: "16px", // 16px stops iOS from zooming on focus
+    fontFamily: "inherit",
+    color: theme.navy,
+    background: "#FFFFFF",
+    boxSizing: "border-box",
+  },
+  saveButton: {
+    width: "100%",
+    minHeight: "48px",
+    padding: "12px",
+    borderRadius: "14px",
+    border: "none",
+    background: theme.navy,
+    color: "#FFFFFF",
+    fontSize: "15px",
+    fontWeight: 600,
+    fontFamily: "inherit",
+    cursor: "pointer",
+  },
+  empty: { color: theme.muted, fontSize: "14px", textAlign: "center", marginTop: "40px" },
+  sectionLabel: {
+    fontSize: "12px",
+    fontWeight: 700,
+    letterSpacing: "0.06em",
+    textTransform: "uppercase",
+    color: theme.slate,
+    marginBottom: "10px",
+  },
+  list: { display: "flex", flexDirection: "column", gap: "10px" },
+  card: { border: `1.5px solid ${theme.navy}`, borderRadius: "16px", padding: "12px 14px", background: "#FFFFFF" },
+  cardTop: { display: "flex", alignItems: "flex-start", gap: "12px" },
+  iconBox: {
+    width: "36px",
+    height: "36px",
+    borderRadius: "12px",
+    background: theme.navy,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    color: theme.gold,
     flexShrink: 0,
   },
-  cardTitle: { fontSize: "14px", fontWeight: 600 },
-  cardTitleLink: { fontSize: "14px", fontWeight: 600, color: "#2C5F55", textDecoration: "none" },
-  cardSubtitle: { fontSize: "12.5px", color: "#6E726A", marginTop: "2px" },
-  cardNotes: { fontSize: "12px", color: "#9A9A90", marginTop: "4px" },
+  cardTitle: { fontFamily: fonts.heading, fontSize: "16px", fontWeight: 600, color: theme.navy },
+  cardTitleLink: { fontFamily: fonts.heading, fontSize: "16px", fontWeight: 600, color: theme.slate, textDecoration: "underline" },
+  cardSubtitle: { fontSize: "13px", color: theme.muted, marginTop: "2px" },
+  cardNotes: { fontSize: "13px", color: theme.muted, marginTop: "4px", lineHeight: 1.45 },
   cardActions: { display: "flex", gap: "6px", flexShrink: 0 },
   iconButton: {
-    background: "#fff",
-    border: "1px solid #E1DDD2",
-    borderRadius: "6px",
-    padding: "5px 7px",
+    background: "#FFFFFF",
+    border: `1px solid ${theme.mountain}`,
+    borderRadius: "10px",
+    width: "40px",
+    height: "40px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
     cursor: "pointer",
+    color: theme.navy,
   },
   checklist: {
     marginTop: "10px",
     paddingTop: "10px",
-    borderTop: "1px solid #E1DDD2",
+    borderTop: `1px solid ${theme.track}`,
     display: "flex",
     flexDirection: "column",
-    gap: "8px",
+    gap: "2px",
   },
-  checklistRow: {
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    cursor: "pointer",
-  },
-  checklistText: { fontSize: "13px", color: "#262E2A" },
-  checklistDone: { fontSize: "13px", color: "#9A9A90", textDecoration: "line-through" },
+  checklistRow: { display: "flex", alignItems: "center", gap: "10px", cursor: "pointer", minHeight: "44px" },
+  checklistText: { fontSize: "14px", color: theme.navy },
+  checklistDone: { fontSize: "14px", color: theme.muted, textDecoration: "line-through" },
 };
