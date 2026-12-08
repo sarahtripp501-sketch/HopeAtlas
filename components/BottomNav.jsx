@@ -85,7 +85,8 @@ export default function BottomNav() {
   }
 
   return (
-    <nav aria-label="Main" style={styles.bar}>
+        <nav aria-label="Main" style={styles.bar}>
+      <div style={styles.inner}>
       {TABS.map((tab) => {
         const active = isActive(pathname, tab.match);
         const Icon = tab.icon;
@@ -117,24 +118,29 @@ export default function BottomNav() {
             />
           </a>
         );
-      })}
+           })}
+      </div>
     </nav>
   );
 }
 
 const styles = {
-  bar: {
+    bar: {
     position: "fixed",
     bottom: 0,
     left: 0,
     right: 0,
     zIndex: 20,
-    display: "flex",
-    justifyContent: "space-around",
-    alignItems: "flex-start",
     background: "#FFFFFF",
     borderTop: `1.5px solid ${theme.navy}`,
     padding: "10px 0 max(10px, env(safe-area-inset-bottom))",
+  },
+  inner: {
+    display: "flex",
+    justifyContent: "space-around",
+    alignItems: "flex-start",
+    maxWidth: "600px",
+    margin: "0 auto",
   },
   tab: {
     display: "flex",

@@ -15,24 +15,25 @@ export default function TopBar() {
 
   return (
     <div style={styles.bar}>
-      <a href="/" style={styles.left} aria-label="HopeAtlas home">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/logo-pin.png"
-          alt=""
-          width={32}
-          height={40}
-          style={styles.mark}
-        />
-        <span style={styles.title}>
-          Hope<span style={{ color: theme.slate }}>Atlas</span>
-        </span>
-      </a>
+      <div style={styles.inner}>
+        <a href="/" style={styles.left} aria-label="HopeAtlas home">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo-pin.png"
+            alt=""
+            width={32}
+            height={40}
+            style={styles.mark}
+          />
+          <span style={styles.title}>
+            Hope<span style={{ color: theme.slate }}>Atlas</span>
+          </span>
+        </a>
 
-      <a href="/profile" style={styles.profileBtn} title="Profile" aria-label="Profile">
-        <User size={18} />
-      </a>
+        <a href="/profile" style={styles.profileBtn} title="Profile" aria-label="Profile">
+          <User size={18} />
+        </a>
+      </div>
     </div>
   );
 }
@@ -42,12 +43,16 @@ const styles = {
     position: "sticky",
     top: 0,
     zIndex: 20,
+    background: "#FFFFFF",
+    borderBottom: `1.5px solid ${theme.navy}`,
+  },
+  inner: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: "10px 18px",
-    background: "#FFFFFF",
-    borderBottom: `1.5px solid ${theme.navy}`,
+    maxWidth: "600px",
+    margin: "0 auto",
+    padding: "10px 16px",
   },
   left: {
     display: "flex",
