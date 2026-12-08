@@ -6,7 +6,7 @@ import { supabase, getOrCreateSessionId, getProfile } from "../../lib/supabase";
 import { sendTestEmail } from "../actions/sendTestEmail";
 import { theme as palette, skyGradient, fonts } from "../../lib/theme";
 
-const THEMES = ["Light", "Dark", "System"];
+const THEMES = ["Light"];
 const LANGUAGES = ["English"];
 
 function applyTheme(theme) {
