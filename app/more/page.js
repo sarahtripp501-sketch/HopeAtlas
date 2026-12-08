@@ -1,5 +1,6 @@
 import { Bell, Heart, Bot, Settings, Info, ChevronRight, ChevronDown, MessageSquare } from "lucide-react";
 import { theme, skyGradient, fonts } from "../../lib/theme";
+import { Bell, Heart, Bot, Settings, Info, ChevronRight, ChevronDown, MessageSquare, BookOpen, DollarSign } from "lucide-react";
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
@@ -11,6 +12,13 @@ function link(title, note) {
 }
 
 const SECTIONS = [
+  {
+    label: "Find Support", icon: BookOpen,
+    items: [
+      { title: "Resources", href: "/resources" },
+      { title: "Financial Assistance", href: "/financial-assistance" },
+    ],
+  },
   {
     label: "Alerts & Notifications", icon: Bell,
     items: [
@@ -51,14 +59,17 @@ const SECTIONS = [
   {
     label: "About", icon: Info,
     items: [
-      { title: "About the App", href: "/about" },
+           { title: "About the App", href: "/about" },
       { title: "How We Verify Resources", href: "/resource-verification" },
+      { title: "Privacy Policy", href: "/privacy-policy" },
+      { title: "Terms of Use", href: "/terms" },
     ],
   },
   {
     label: "Feedback", icon: MessageSquare,
     items: [
-      { title: "Give Feedback", href: "/feedback" },
+            { title: "Give Feedback", href: "/feedback" },
+      { title: "Suggest a Resource", href: "/suggest" },
     ],
   },
 ];
