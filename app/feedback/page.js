@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Star, MessageSquare, Lightbulb, Check } from "lucide-react";
 import { supabase, getOrCreateSessionId } from "../../lib/supabase";
+import { theme, skyGradient, fonts } from "../../lib/theme";
 
 export default function FeedbackPage() {
   const [rating, setRating] = useState(0);
@@ -62,18 +63,19 @@ export default function FeedbackPage() {
         <div style={styles.card}>
           {ratingSubmitted ? (
             <div style={styles.thankYouRow}>
-              <Check size={16} color="#1D9E75" style={{ marginRight: "8px" }} />
+              <Check size={18} color={theme.slate} strokeWidth={3} style={{ marginRight: "8px" }} />
               Thanks for rating us!
             </div>
           ) : (
             <div style={styles.starRow}>
               {[1, 2, 3, 4, 5].map((n) => (
-                <button
+                                <button
                   key={n}
                   style={styles.starButton}
                   onClick={() => handleRatingSubmit(n)}
+                  aria-label={`${n} star${n > 1 ? "s" : ""}`}
                 >
-                  <Star size={26} fill={n <= rating ? "#BA7517" : "none"} color={n <= rating ? "#BA7517" : "#B9B5A8"} />
+                  <Star size={30} fill={n <= rating ? "#B07A0C" : "none"} color={n <= rating ? "#B07A0C" : theme.muted} />
                 </button>
               ))}
             </div>
@@ -89,7 +91,7 @@ export default function FeedbackPage() {
         <div style={styles.card}>
           {feedbackSubmitted ? (
             <div style={styles.thankYouRow}>
-              <Check size={16} color="#1D9E75" style={{ marginRight: "8px" }} />
+              <Check size={18} color={theme.slate} strokeWidth={3} style={{ marginRight: "8px" }} />
               Thanks — we received your feedback.
             </div>
           ) : (
@@ -116,7 +118,7 @@ export default function FeedbackPage() {
         <div style={styles.card}>
           {featureSubmitted ? (
             <div style={styles.thankYouRow}>
-              <Check size={16} color="#1D9E75" style={{ marginRight: "8px" }} />
+              <Check size={18} color={theme.slate} strokeWidth={3} style={{ marginRight: "8px" }} />
               Thanks — we'll take a look.
             </div>
           ) : (
@@ -137,46 +139,76 @@ export default function FeedbackPage() {
     </div>
   );
 }
-
 const styles = {
-  page: { padding: "16px", paddingBottom: "80px", maxWidth: "600px", margin: "0 auto" },
-  heading: { fontSize: "20px", fontWeight: 700, marginBottom: "4px" },
-  subheading: { fontSize: "13px", color: "#6E726A", marginBottom: "20px" },
+  page: {
+    minHeight: "100vh",
+    background: skyGradient,
+    backgroundAttachment: "fixed",
+    padding: "20px 16px",
+    paddingBottom: "120px", // clears the fixed tab bar
+    maxWidth: "600px",
+    margin: "0 auto",
+    fontFamily: fonts.body,
+    color: theme.navy,
+  },
+  heading: {
+    fontFamily: fonts.heading,
+    fontSize: "28px",
+    fontWeight: 600,
+    color: theme.navy,
+    margin: "0 0 6px",
+  },
+  subheading: { fontSize: "14px", color: theme.muted, marginBottom: "20px" },
   section: { marginBottom: "22px" },
-  sectionHeader: { display: "flex", alignItems: "center", marginBottom: "8px" },
+  sectionHeader: { display: "flex", alignItems: "center", marginBottom: "10px", color: theme.slate },
   sectionLabel: {
     fontSize: "12px",
     fontWeight: 700,
-    letterSpacing: "0.05em",
+    letterSpacing: "0.06em",
     textTransform: "uppercase",
-    color: "#262E2A",
+    color: theme.slate,
   },
   card: {
-    border: "1px solid #E1DDD2",
-    borderRadius: "13px",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "20px",
     padding: "16px",
-    background: "#FCFBF8",
+    background: "#FFFFFF",
   },
-  starRow: { display: "flex", gap: "8px", justifyContent: "center" },
-  starButton: { background: "none", border: "none", cursor: "pointer", padding: "4px" },
-  thankYouRow: { display: "flex", alignItems: "center", fontSize: "13.5px", color: "#262E2A" },
+  starRow: { display: "flex", gap: "4px", justifyContent: "center" },
+  starButton: {
+    background: "none",
+    border: "none",
+    cursor: "pointer",
+    width: "48px",
+    height: "48px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  thankYouRow: { display: "flex", alignItems: "center", fontSize: "14.5px", fontWeight: 600, color: theme.navy },
   input: {
     width: "100%",
-    padding: "10px",
+    padding: "11px 12px",
     marginBottom: "10px",
-    borderRadius: "8px",
-    border: "1px solid #E1DDD2",
-    fontSize: "14px",
+    borderRadius: "12px",
+    border: `1px solid ${theme.mountain}`,
+    fontSize: "16px", // 16px stops iOS from zooming on focus
     fontFamily: "inherit",
+    color: theme.navy,
+    background: "#FFFFFF",
+    boxSizing: "border-box",
   },
   saveButton: {
     width: "100%",
-    padding: "10px",
-    borderRadius: "8px",
+    minHeight: "48px",
+    padding: "12px",
+    borderRadius: "14px",
     border: "none",
-    background: "#111",
-    color: "#fff",
+    background: theme.navy,
+    color: "#FFFFFF",
+    fontSize: "15px",
     fontWeight: 600,
+    fontFamily: "inherit",
     cursor: "pointer",
   },
 };

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Activity, Pill, Dna, Clock, FileText, FlaskConical, HandCoins, Bookmark, Printer, Smile } from "lucide-react";
 import { getOrCreateSessionId, getProfile, getSavedOrgs, supabase } from "../../lib/supabase";
+import { theme, skyGradient, fonts } from "../../lib/theme";
 
 export default function MyJourneyPage() {
   const [hasProfile, setHasProfile] = useState(null);
@@ -48,7 +49,7 @@ export default function MyJourneyPage() {
   return (
     <div style={styles.page}>
       <div style={styles.wrap}>
-        <span style={styles.eyebrow}>Contents</span>
+    
         <h1 style={styles.heading}>My Journey</h1>
         <p style={styles.subheading}>
           Everything about your diagnosis, treatment, and health history.
@@ -57,7 +58,7 @@ export default function MyJourneyPage() {
         {(savedCounts.orgs + savedCounts.trials + savedCounts.grants > 0) && (
           <a href="/saved" style={styles.savedCard}>
             <div style={styles.savedCardHeader}>
-              <Bookmark size={15} color="#C9A227" />
+                            <Bookmark size={16} color={theme.slate} />
               <span style={styles.savedCardTitle}>Your saved resources</span>
             </div>
             <div style={styles.savedCardRow}>
@@ -80,8 +81,9 @@ export default function MyJourneyPage() {
             const Icon = item.icon;
             return (
               <a key={item.title} href={item.href} style={styles.row}>
-                <span style={styles.index}>{String(i + 1).padStart(2, "0")}</span>
-                <Icon size={17} color="#2B4339" style={{ flexShrink: 0 }} />
+                                <span style={styles.iconBox}>
+                  <Icon size={20} />
+                </span>
                 <div style={{ flex: 1 }}>
                   <div style={styles.rowTitle}>{item.title}</div>
                   <div style={styles.rowDesc}>{item.desc}</div>
@@ -94,107 +96,81 @@ export default function MyJourneyPage() {
     </div>
   );
 }
-
 const styles = {
   page: {
     minHeight: "100vh",
-    background: "#FAF6F0",
-    paddingBottom: "80px",
+    background: skyGradient,
+    backgroundAttachment: "fixed",
+    paddingBottom: "120px", // clears the fixed tab bar
   },
   wrap: {
     maxWidth: "600px",
     margin: "0 auto",
-    padding: "24px 20px 0",
-    fontFamily: "var(--font-work-sans), -apple-system, sans-serif",
+    padding: "20px 16px 0",
+    fontFamily: fonts.body,
+    color: theme.navy,
   },
   eyebrow: {
-    fontFamily: "var(--font-plex-mono), monospace",
-    fontSize: "11px",
-    letterSpacing: "0.08em",
+    fontFamily: fonts.body,
+    fontSize: "12px",
+    fontWeight: 600,
+    letterSpacing: "0.06em",
     textTransform: "uppercase",
-    color: "#7C9885",
+    color: theme.slate,
   },
   heading: {
-    fontFamily: "var(--font-fraunces), serif",
-    fontWeight: 500,
-    fontSize: "26px",
-    color: "#2A2622",
-    margin: "6px 0 6px",
+    fontFamily: fonts.heading,
+    fontWeight: 600,
+    fontSize: "28px",
+    color: theme.navy,
+    margin: "0 0 6px",
   },
-  subheading: {
-    fontSize: "14px",
-    color: "#5f6d63",
-    marginBottom: "28px",
-  },
+  subheading: { fontSize: "14.5px", color: theme.muted, marginBottom: "22px", lineHeight: 1.5 },
   savedCard: {
     display: "block",
     background: "#FFFFFF",
-    border: "1px solid #E5DFD2",
-    borderRadius: "12px",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "20px",
     padding: "14px 16px",
-    marginBottom: "24px",
-    marginTop: "-8px",
+    marginBottom: "16px",
     textDecoration: "none",
+    color: "inherit",
   },
-  savedCardHeader: {
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    marginBottom: "8px",
-  },
-  savedCardTitle: {
-    fontSize: "13.5px",
-    fontWeight: 600,
-    color: "#2A2622",
-  },
-  savedCardRow: {
-    display: "flex",
-    flexWrap: "wrap",
-    gap: "10px",
-    marginBottom: "8px",
-  },
+  savedCardHeader: { display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" },
+  savedCardTitle: { fontFamily: fonts.heading, fontSize: "16px", fontWeight: 600, color: theme.navy },
+  savedCardRow: { display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "10px" },
   savedCardStat: {
-    fontSize: "12.5px",
-    color: "#5f6d63",
-    background: "#F5F2EA",
-    padding: "3px 10px",
-    borderRadius: "12px",
+    fontSize: "13px",
+    color: theme.navy,
+    background: theme.paleBlue,
+    padding: "4px 12px",
+    borderRadius: "999px",
   },
-  savedCardLink: {
-    fontSize: "12.5px",
-    fontWeight: 600,
-    color: "#3F628F",
-  },
-  list: {
-    display: "flex",
-    flexDirection: "column",
-    borderTop: "1px solid #E5DFD2",
-  },
+  savedCardLink: { fontSize: "13.5px", fontWeight: 600, color: theme.slate, textDecoration: "underline" },
+  list: { display: "flex", flexDirection: "column", gap: "10px" },
   row: {
     display: "flex",
     alignItems: "center",
     gap: "14px",
-    padding: "18px 4px",
-    borderBottom: "1px solid #E5DFD2",
+    minHeight: "64px",
+    padding: "12px 14px",
+    background: "#FFFFFF",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "16px",
     textDecoration: "none",
     color: "inherit",
   },
-  index: {
-    fontFamily: "var(--font-fraunces), serif",
-    fontStyle: "italic",
-    fontSize: "14px",
-    color: "#C9A227",
-    width: "20px",
+  iconBox: {
+    width: "44px",
+    height: "44px",
+    borderRadius: "14px",
+    background: theme.navy,
+    color: theme.gold,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
     flexShrink: 0,
   },
-  rowTitle: {
-    fontSize: "15px",
-    fontWeight: 500,
-    color: "#2A2622",
-  },
-  rowDesc: {
-    fontSize: "12.5px",
-    color: "#8a8478",
-    marginTop: "2px",
-  },
+  rowTitle: { fontFamily: fonts.heading, fontSize: "17px", fontWeight: 600, color: theme.navy },
+  rowDesc: { fontSize: "13px", color: theme.muted, marginTop: "2px", lineHeight: 1.4 },
 };

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Mail, ChevronDown, ExternalLink } from "lucide-react";
+import { theme, skyGradient, fonts } from "../../lib/theme";
 
 const FAQ_TOPICS = [
   {
@@ -63,9 +64,9 @@ const FAQ_TOPICS = [
         q: "Who can see my information?",
         a: "Only people you've specifically invited to your Care Circle can see anything, and only what you've chosen to allow for each person.",
       },
-      {
+            {
         q: "Can I delete my data?",
-        a: "Reach out through Contact Support below and we can help with that.",
+        a: "Yes - go to More → Data & Privacy. You can export a copy of everything first, then permanently delete it. If you need help, reach out through Contact Support below.",
       },
     ],
   },
@@ -102,14 +103,14 @@ export default function HelpSupportPage() {
 
   return (
     <div style={styles.page}>
-      <h1 style={styles.heading}>ℹ️ Help & Support</h1>
+            <h1 style={styles.heading}>Help & Support</h1>
 
       <div style={styles.sectionLabel}>Contact support</div>
       <div style={styles.card}>
        <a href="mailto:hello@hopeatlas.co" style={styles.contactRow}>
-          <Mail size={16} style={{ marginRight: "10px" }} />
+                    <Mail size={18} color={theme.slate} style={{ marginRight: "10px" }} />
           <span style={styles.contactText}>Email us</span>
-          <ExternalLink size={14} style={{ marginLeft: "auto", color: "#9A9A90" }} />
+          <ExternalLink size={16} color={theme.slate} style={{ marginLeft: "auto" }} />
         </a>
         <div style={styles.contactRowDisabled}>
           <span style={styles.contactTextDisabled}>Live chat (coming soon)</span>
@@ -120,11 +121,15 @@ export default function HelpSupportPage() {
       <div style={styles.faqList}>
         {FAQ_TOPICS.map((t) => (
           <div key={t.topic} style={styles.faqSection}>
-            <button style={styles.faqTopicButton} onClick={() => toggleTopic(t.topic)}>
+                        <button
+              style={styles.faqTopicButton}
+              onClick={() => toggleTopic(t.topic)}
+              aria-expanded={openTopic === t.topic}
+            >
               <span style={styles.faqTopicLabel}>{t.topic}</span>
               <ChevronDown
-                size={16}
-                color="#9A9A90"
+                size={18}
+                color={theme.slate}
                 style={{
                   transform: openTopic === t.topic ? "rotate(180deg)" : "rotate(0deg)",
                   transition: "transform 0.15s",
@@ -154,70 +159,90 @@ export default function HelpSupportPage() {
     </div>
   );
 }
-
 const styles = {
-  page: { padding: "16px", paddingBottom: "80px", maxWidth: "600px", margin: "0 auto" },
-  heading: { fontSize: "20px", fontWeight: 700, marginBottom: "20px" },
+  page: {
+    minHeight: "100vh",
+    background: skyGradient,
+    backgroundAttachment: "fixed",
+    padding: "20px 16px",
+    paddingBottom: "120px", // clears the fixed tab bar
+    maxWidth: "600px",
+    margin: "0 auto",
+    fontFamily: fonts.body,
+    color: theme.navy,
+  },
+  heading: {
+    fontFamily: fonts.heading,
+    fontSize: "28px",
+    fontWeight: 600,
+    color: theme.navy,
+    margin: "0 0 12px",
+  },
   sectionLabel: {
     fontSize: "12px",
     fontWeight: 700,
-    letterSpacing: "0.05em",
+    letterSpacing: "0.06em",
     textTransform: "uppercase",
-    color: "#9A9A90",
-    margin: "20px 0 8px",
+    color: theme.slate,
+    margin: "22px 0 10px",
   },
   card: {
-    border: "1px solid #E1DDD2",
-    borderRadius: "13px",
-    background: "#FCFBF8",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "20px",
+    background: "#FFFFFF",
     overflow: "hidden",
   },
   contactRow: {
     display: "flex",
     alignItems: "center",
-    padding: "14px",
+    minHeight: "52px",
+    padding: "12px 16px",
     textDecoration: "none",
     color: "inherit",
-    borderBottom: "1px solid #E1DDD2",
+    borderBottom: `1px solid ${theme.track}`,
   },
-  contactText: { fontSize: "14px", fontWeight: 600, color: "#262E2A" },
-  contactRowDisabled: {
-    display: "flex",
-    alignItems: "center",
-    padding: "14px",
+  contactText: {
+    fontSize: "15px",
+    fontWeight: 600,
+    color: theme.navy,
+    textDecoration: "underline",
   },
-  contactTextDisabled: { fontSize: "14px", color: "#B9B5A8" },
-  faqList: { display: "flex", flexDirection: "column", gap: "8px" },
+  contactRowDisabled: { display: "flex", alignItems: "center", minHeight: "52px", padding: "12px 16px" },
+  contactTextDisabled: { fontSize: "15px", color: theme.muted, fontStyle: "italic" },
+  faqList: { display: "flex", flexDirection: "column", gap: "10px" },
   faqSection: {
-    border: "1px solid #E1DDD2",
-    borderRadius: "10px",
-    background: "#FCFBF8",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "16px",
+    background: "#FFFFFF",
     overflow: "hidden",
   },
   faqTopicButton: {
     width: "100%",
+    minHeight: "52px",
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    padding: "13px 14px",
+    padding: "12px 16px",
     background: "none",
     border: "none",
     cursor: "pointer",
-    fontSize: "13.5px",
-    fontWeight: 700,
-    color: "#262E2A",
+    fontFamily: fonts.heading,
+    fontSize: "17px",
+    fontWeight: 600,
+    color: theme.navy,
+    textAlign: "left",
   },
   faqTopicLabel: {},
-  faqItems: { borderTop: "1px solid #E1DDD2", padding: "12px 14px" },
-  faqItem: { marginBottom: "14px" },
-  faqQuestion: { fontSize: "13px", fontWeight: 600, marginBottom: "4px" },
-  faqAnswer: { fontSize: "12.5px", color: "#6E726A", lineHeight: 1.6 },
+  faqItems: { borderTop: `1px solid ${theme.track}`, padding: "14px 16px 4px" },
+  faqItem: { marginBottom: "16px" },
+  faqQuestion: { fontSize: "14.5px", fontWeight: 600, color: theme.navy, marginBottom: "4px" },
+  faqAnswer: { fontSize: "14px", color: theme.muted, lineHeight: 1.6 },
   linkRow: {
     display: "block",
-    padding: "14px",
-    fontSize: "14px",
+    padding: "16px",
+    fontSize: "15px",
     fontWeight: 600,
-    color: "#3F628F",
-    textDecoration: "none",
+    color: theme.slate,
+    textDecoration: "underline",
   },
 };

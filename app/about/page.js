@@ -1,5 +1,5 @@
 "use client";
-
+import { theme, skyGradient, fonts } from "../../lib/theme";
 export default function AboutPage() {
   return (
     <div style={styles.page}>
@@ -72,29 +72,44 @@ export default function AboutPage() {
     </div>
   );
 }
-
 const styles = {
-  page: { padding: "16px", paddingBottom: "80px", maxWidth: "600px", margin: "0 auto" },
-  heading: { fontSize: "20px", fontWeight: 700, marginBottom: "20px" },
-  section: { marginBottom: "22px" },
+  page: {
+    minHeight: "100vh",
+    background: skyGradient,
+    backgroundAttachment: "fixed",
+    padding: "20px 16px",
+    paddingBottom: "120px", // clears the fixed tab bar
+    maxWidth: "600px",
+    margin: "0 auto",
+    fontFamily: fonts.body,
+    color: theme.navy,
+  },
+  heading: {
+    fontFamily: fonts.heading,
+    fontSize: "28px",
+    fontWeight: 600,
+    color: theme.navy,
+    margin: "0 0 20px",
+  },
+  section: { marginBottom: "24px" },
   sectionLabel: {
     fontSize: "12px",
     fontWeight: 700,
-    letterSpacing: "0.05em",
+    letterSpacing: "0.06em",
     textTransform: "uppercase",
-    color: "#9A9A90",
+    color: theme.slate,
     marginBottom: "8px",
   },
-  text: { fontSize: "13.5px", color: "#262E2A", lineHeight: 1.7, margin: 0 },
-  textMuted: { fontSize: "13px", color: "#9A9A90", lineHeight: 1.6, margin: 0 },
+  text: { fontSize: "15px", color: theme.navy, lineHeight: 1.7, margin: 0 },
+  textMuted: { fontSize: "14px", color: theme.muted, lineHeight: 1.6, margin: 0 },
   releaseCard: {
-    border: "1px solid #E1DDD2",
-    borderRadius: "10px",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "16px",
     padding: "12px 14px",
-    background: "#FCFBF8",
+    background: "#FFFFFF",
   },
-  releaseVersion: { fontSize: "13px", fontWeight: 700, marginBottom: "4px" },
-  releaseText: { fontSize: "12.5px", color: "#6E726A", margin: 0 },
+  releaseVersion: { fontFamily: fonts.heading, fontSize: "16px", fontWeight: 600, color: theme.navy, marginBottom: "4px" },
+  releaseText: { fontSize: "14px", color: theme.muted, margin: 0 },
   website: { textAlign: "center", marginTop: "30px" },
-  link: { fontSize: "13px", color: "#3F628F", fontWeight: 600, textDecoration: "none" },
+  link: { fontSize: "14px", color: theme.slate, fontWeight: 600, textDecoration: "underline" },
 };
