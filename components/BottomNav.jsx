@@ -1,16 +1,79 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Home, Compass, BookOpen, Heart, MoreHorizontal } from "lucide-react";
+import {
+  Home,
+  Stethoscope,
+  FlaskConical,
+  Heart,
+  MoreHorizontal,
+} from "lucide-react";
 import { theme, fonts } from "../lib/theme";
 
+// "match" lists every page that should light up this tab, so a sub-page
+// like /timeline still highlights My Care instead of nothing.
 const TABS = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/discover", label: "My Journey", icon: Compass },
-  { href: "/care-circle", label: "Care Circle", icon: Heart },
-  { href: "/resources", label: "Resources", icon: BookOpen },
-  { href: "/more", label: "More", icon: MoreHorizontal },
+  {
+    href: "/",
+    label: "Home",
+    icon: Home,
+    match: ["/", "/alerts", "/ai-navigator"],
+  },
+  {
+    href: "/my-care",
+    label: "My Care",
+    icon: Stethoscope,
+    match: [
+      "/my-care",
+      "/discover",
+      "/timeline",
+      "/symptoms",
+      "/summary",
+      "/application-tracker",
+    ],
+  },
+  {
+    href: "/clinical-trials",
+    label: "Trials",
+    fullLabel: "Clinical Trials",
+    icon: FlaskConical,
+    match: ["/clinical-trials"],
+  },
+  {
+    href: "/care-circle",
+    label: "Care Circle",
+    icon: Heart,
+    match: ["/care-circle"],
+  },
+  {
+    href: "/more",
+    label: "More",
+    icon: MoreHorizontal,
+    match: [
+      "/more",
+      "/resources",
+      "/financial-assistance",
+      "/saved",
+      "/profile",
+      "/preferences",
+      "/privacy",
+      "/connected-accounts",
+      "/help-support",
+      "/about",
+      "/feedback",
+      "/suggest",
+      "/privacy-policy",
+      "/terms",
+    ],
+  },
 ];
+
+function isActive(pathname, match) {
+  if (!pathname) return false;
+  return match.some((m) =>
+    m === "/" ? pathname === "/" : pathname === m || pathname.startsWith(m + "/")
+  );
+}
 
 export default function BottomNav() {
   const pathname = usePathname();
@@ -24,7 +87,7 @@ export default function BottomNav() {
   return (
     <nav aria-label="Main" style={styles.bar}>
       {TABS.map((tab) => {
-        const active = pathname === tab.href;
+        const active = isActive(pathname, tab.match);
         const Icon = tab.icon;
         return (
           <a
@@ -32,6 +95,7 @@ export default function BottomNav() {
             href={tab.href}
             style={{ ...styles.tab, color: active ? theme.navy : theme.muted }}
             aria-current={active ? "page" : undefined}
+            aria-label={tab.fullLabel || tab.label}
           >
             <Icon size={24} strokeWidth={active ? 2.2 : 1.8} />
             <span
@@ -40,6 +104,7 @@ export default function BottomNav() {
                 fontSize: "12px",
                 fontWeight: active ? 600 : 500,
                 marginTop: "2px",
+                whiteSpace: "nowrap",
               }}
             >
               {tab.label}

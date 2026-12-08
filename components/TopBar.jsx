@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { User } from "lucide-react";
 import { theme, fonts } from "../lib/theme";
@@ -17,15 +16,15 @@ export default function TopBar() {
   return (
     <div style={styles.bar}>
       <a href="/" style={styles.left} aria-label="HopeAtlas home">
-        <div style={styles.mark}>
-          <Image
-            src="/hopeatlas-logo.png"
-            alt=""
-            width={40}
-            height={40}
-            style={{ objectFit: "cover" }}
-          />
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/logo-pin.png"
+          alt=""
+          width={32}
+          height={40}
+          style={styles.mark}
+        />
         <span style={styles.title}>
           Hope<span style={{ color: theme.slate }}>Atlas</span>
         </span>
@@ -58,15 +57,8 @@ const styles = {
     minHeight: "44px",
   },
   mark: {
-    width: "34px",
-    height: "34px",
-    borderRadius: "50%",
-    overflow: "hidden",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    background: "#FFFFFF",
-    border: `1.5px solid ${theme.navy}`,
+    display: "block",
+    flexShrink: 0,
   },
   title: {
     fontFamily: fonts.heading,
