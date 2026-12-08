@@ -9,7 +9,6 @@ import {
   FileText,
   Loader2,
   Heart,
-  Map,
   X,
   ChevronRight,
   Plus,
@@ -288,14 +287,18 @@ export default function HomeDashboard() {
     <main style={styles.page}>
       {showWelcome && (
         <div style={styles.welcomeOverlay}>
-          <div style={styles.welcomeCard}>
+          <div
+            style={styles.welcomeCard}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="welcome-title"
+          >
             <button style={styles.welcomeClose} onClick={dismissWelcome} aria-label="Close">
               <X size={18} />
             </button>
-            <div style={styles.welcomeMark}>
-              <Map size={16} color={theme.gold} />
-            </div>
-            <h2 style={styles.welcomeHeading}>Welcome to HopeAtlas</h2>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-pin.png" alt="" width={48} height={60} style={styles.welcomeMark} />
+            <h2 id="welcome-title" style={styles.welcomeHeading}>Welcome to HopeAtlas</h2>
             <p style={styles.welcomeText}>
               We built this to help you navigate a cancer diagnosis with a little more clarity
               and a little less alone. Start by creating your profile — it only takes a
@@ -327,13 +330,19 @@ export default function HomeDashboard() {
             </h1>
             {profile && (profile.diagnosis || profile.stage) && (
               <div style={styles.diagnosisLine}>
-                {[profile.stage, profile.diagnosis].filter(Boolean).join(" ")}
+                {[
+                  profile.diagnosis,
+                  profile.stage
+                    ? /^stage/i.test(String(profile.stage))
+                      ? String(profile.stage)
+                      : "Stage " + profile.stage
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </div>
             )}
           </div>
-          <a href="/about" style={styles.avatar} aria-label="About HopeAtlas">
-            {profile && profile.name ? profile.name.charAt(0).toUpperCase() : <Map size={18} />}
-          </a>
         </div>
 
         {/* Finish-your-profile card */}
@@ -616,7 +625,7 @@ const styles = {
     color: theme.navy,
   },
   wrap: {
-    maxWidth: "700px",
+    maxWidth: "600px",
     margin: "0 auto",
     padding: "28px 20px 0",
   },
@@ -694,7 +703,7 @@ const styles = {
   },
   heroContent: {
     position: "relative",
-    padding: "18px 18px 0",
+    padding: "18px 18px 20px",
   },
   heroEyebrow: {
     fontSize: "12px",
@@ -736,6 +745,7 @@ const styles = {
     fontWeight: 600,
     textAlign: "left",
     cursor: "pointer",
+    minHeight: "44px",
   },
   heroRowStatic: {
     display: "flex",
@@ -823,12 +833,14 @@ const styles = {
     paddingLeft: "18px",
     fontSize: "14px",
     color: theme.muted,
-    lineHeight: 1.7,
+    lineHeight: 1.4,
   },
   qLink: {
     color: theme.slate,
     textDecoration: "underline",
     cursor: "pointer",
+    display: "inline-block",
+    padding: "6px 0",
   },
   qEmpty: {
     listStyle: "none",
@@ -859,23 +871,21 @@ const styles = {
   },
   welcomeClose: {
     position: "absolute",
-    top: "14px",
-    right: "14px",
+    top: "6px",
+    right: "6px",
+    width: "44px",
+    height: "44px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
     background: "none",
     border: "none",
     cursor: "pointer",
     color: theme.muted,
-    padding: "4px",
   },
   welcomeMark: {
-    width: "40px",
-    height: "40px",
-    borderRadius: "50%",
-    background: theme.navy,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    margin: "0 auto 14px",
+    display: "block",
+    margin: "0 auto 12px",
   },
   welcomeHeading: {
     fontFamily: fonts.heading,
