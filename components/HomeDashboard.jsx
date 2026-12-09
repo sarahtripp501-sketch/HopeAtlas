@@ -669,7 +669,7 @@ const styles = {
     position: "relative",
     overflow: "hidden",
     borderRadius: "24px",
-    background: theme.navy,
+    background: "#2A3D5F", // matches the landscape image so its base blends into the card
     color: "#FFFFFF",
     marginBottom: "14px",
   },
