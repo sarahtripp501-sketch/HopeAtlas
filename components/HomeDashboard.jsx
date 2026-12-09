@@ -323,10 +323,15 @@ export default function HomeDashboard() {
         <div style={styles.headerRow}>
           <div>
             <div style={styles.dateLine}>{todayLabel()}</div>
-            <h1 style={styles.greeting}>
-              {profile && profile.name
-                ? `${greetingWord()}, ${profile.name}!`
-                : `${greetingWord()}!`}
+                        <h1 style={styles.greeting}>
+              {profile && profile.name ? (
+                <>
+                  {greetingWord()},{" "}
+                  <em style={styles.greetingName}>{profile.name.split(" ")[0]}!</em>
+                </>
+              ) : (
+                `${greetingWord()}!`
+              )}
             </h1>
             {profile && (profile.diagnosis || profile.stage) && (
               <div style={styles.diagnosisLine}>
@@ -627,6 +632,10 @@ const styles = {
     fontSize: "30px",
     lineHeight: 1.1,
     color: theme.navy,
+  },
+    greetingName: {
+    fontStyle: "italic",
+    color: theme.slate,
   },
   diagnosisLine: {
     fontSize: "13px",
