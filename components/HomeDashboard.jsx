@@ -379,29 +379,8 @@ export default function HomeDashboard() {
 
         {/* Your path for today (hero) */}
         <section style={styles.hero}>
-                    <svg
-            viewBox="0 0 354 120"
-            style={styles.heroArt}
-            aria-hidden="true"
-          >
-            <circle cx="292" cy="58" r="28" fill={theme.gold} />
-            <path d="M150 120 L150 100 L228 40 L306 100 L306 120 Z" fill={theme.mountain} />
-            <path d="M0 120 L0 88 L96 14 L212 120 Z" fill={theme.slate} />
-            <path
-              d="M0 88 L96 14 L212 120"
-              fill="none"
-              stroke={theme.navy}
-              strokeWidth="2.5"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M150 100 L228 40 L306 100"
-              fill="none"
-              stroke={theme.navy}
-              strokeWidth="2.5"
-              strokeLinejoin="round"
-            />
-          </svg>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/home-landscape.png" alt="" aria-hidden="true" style={styles.heroArt} />
 
           <div style={styles.heroContent}>
             <div style={styles.heroEyebrow}>Your path for today</div>
@@ -690,15 +669,15 @@ const styles = {
     position: "relative",
     overflow: "hidden",
     borderRadius: "24px",
-    background: `linear-gradient(180deg, ${theme.navy} 0%, ${theme.navyLight} 100%)`,
+    background: theme.navy,
     color: "#FFFFFF",
     marginBottom: "14px",
   },
-    heroArt: {
+  heroArt: {
     display: "block",
     width: "100%",
     height: "auto",
-    marginTop: "-6px",
+    marginTop: "28px",
     pointerEvents: "none",
   },
   heroContent: {
