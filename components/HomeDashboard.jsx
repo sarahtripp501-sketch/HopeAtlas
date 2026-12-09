@@ -46,13 +46,6 @@ function profilePercent(profile) {
   return Math.round((filled / PROFILE_FIELDS.length) * 100);
 }
 
-function todayLabel() {
-  return new Date().toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  });
-}
 
 function greetingWord() {
   const h = new Date().getHours();
@@ -322,7 +315,6 @@ export default function HomeDashboard() {
         {/* Greeting */}
         <div style={styles.headerRow}>
           <div>
-            <div style={styles.dateLine}>{todayLabel()}</div>
                         <h1 style={styles.greeting}>
               {profile && profile.name ? (
                 <>
@@ -333,20 +325,6 @@ export default function HomeDashboard() {
                 `${greetingWord()}!`
               )}
             </h1>
-            {profile && (profile.diagnosis || profile.stage) && (
-              <div style={styles.diagnosisLine}>
-                {[
-                  profile.diagnosis,
-                  profile.stage
-                    ? /^stage/i.test(String(profile.stage))
-                      ? String(profile.stage)
-                      : "Stage " + profile.stage
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </div>
-            )}
           </div>
         </div>
 
