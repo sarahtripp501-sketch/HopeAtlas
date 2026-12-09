@@ -2,16 +2,12 @@
 
 import { useState, useEffect } from "react";
 import {
-  FlaskConical,
   HandCoins,
-  Pill,
-  Star,
+  Check,
   FileText,
   Loader2,
-  Heart,
   X,
   ChevronRight,
-  Plus,
 } from "lucide-react";
 import { getOrCreateSessionId, getProfile, getAccessToken, supabase } from "../lib/supabase";
 import { theme, skyGradient, fonts, card } from "../lib/theme";
@@ -46,6 +42,46 @@ function profilePercent(profile) {
   return Math.round((filled / PROFILE_FIELDS.length) * 100);
 }
 
+function formatTime(t) {
+  if (!t) return "";
+  const parts = String(t).split(":");
+  let h = parseInt(parts[0], 10);
+  if (isNaN(h)) return String(t);
+  const m = parts[1] || "00";
+  const ampm = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return h + ":" + m + " " + ampm;
+}
+
+function localDateString(d) {
+  return (
+    d.getFullYear() +
+    "-" +
+    String(d.getMonth() + 1).padStart(2, "0") +
+    "-" +
+    String(d.getDate()).padStart(2, "0")
+  );
+}
+
+function apptWhen(dateStr) {
+  if (!dateStr) return "";
+  const now = new Date();
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  if (dateStr === localDateString(now)) return "Today";
+  if (dateStr === localDateString(tomorrow)) return "Tomorrow";
+  const parts = String(dateStr).split("-");
+  if (parts.length !== 3) return String(dateStr);
+  const mon = MONTHS[parseInt(parts[1], 10) - 1] || "";
+  return mon.charAt(0) + mon.slice(1).toLowerCase() + " " + parseInt(parts[2], 10);
+}
+
+function CheckMark({ done }) {
+  return (
+    <span style={done ? styles.checkDone : styles.checkOpen} aria-hidden="true">
+      {done && <Check size={14} color={theme.navy} strokeWidth={3} />}
+    </span>
+  );
+}
 
 function greetingWord() {
   const h = new Date().getHours();
@@ -266,15 +302,68 @@ export default function HomeDashboard() {
   ].filter(Boolean).length;
   const stepsTotal = 5;
 
-  let apptMonth = "";
-  let apptDay = "";
-  if (nextAppointment && nextAppointment.appt_date) {
-    const parts = String(nextAppointment.appt_date).split("-");
-    if (parts.length === 3) {
-      apptMonth = MONTHS[parseInt(parts[1], 10) - 1] || "";
-      apptDay = String(parseInt(parts[2], 10));
-    }
-  }
+  const apptTime = nextAppointment ? formatTime(nextAppointment.appt_time) : "";
+  const apptSub = nextAppointment
+    ? apptWhen(nextAppointment.appt_date) + (apptTime ? " · " + apptTime : "")
+    : "";
+
+  const steps = [
+    {
+      key: "appointment",
+      href: "/appointments",
+      done: !!nextAppointment,
+      label: nextAppointment ? nextAppointment.title : "Add your next appointment",
+      sub: apptSub,
+    },
+    {
+      key: "meds",
+      href: "/medications",
+      done: activeMeds.length > 0,
+      label:
+        activeMeds.length > 0
+          ? `${activeMeds.length} active medication${activeMeds.length !== 1 ? "s" : ""}`
+          : "Add your medications",
+      sub:
+        activeMeds.length > 0
+          ? activeMeds
+              .slice(0, 2)
+              .map((m) => m.name)
+              .join(", ") + (activeMeds.length > 2 ? `, +${activeMeds.length - 2} more` : "")
+          : "",
+    },
+    {
+      key: "apps",
+      href: "/application-tracker",
+      done: activeApps.length > 0,
+      label:
+        activeApps.length > 0
+          ? `${activeApps.length} application${activeApps.length !== 1 ? "s" : ""} in progress`
+          : "Track a trial or assistance application",
+      sub:
+        activeApps.length > 0
+          ? activeApps
+              .slice(0, 2)
+              .map((a) => a.name)
+              .join(", ") + (activeApps.length > 2 ? `, +${activeApps.length - 2} more` : "")
+          : "",
+    },
+    {
+      key: "circle",
+      href: "/care-circle",
+      done: careCircle.memberCount > 0,
+      label:
+        careCircle.memberCount > 0
+          ? `Care Circle · ${careCircle.memberCount} member${careCircle.memberCount !== 1 ? "s" : ""}`
+          : "Set up your Care Circle",
+      sub: careCircle.lastUpdate
+        ? `Last update: ${careCircle.lastUpdate.message.slice(0, 60)}${
+            careCircle.lastUpdate.message.length > 60 ? "…" : ""
+          }`
+        : careCircle.memberCount > 0
+        ? "Send an update to your circle"
+        : "",
+    },
+  ];
 
   return (
     <main style={styles.page}>
@@ -315,7 +404,7 @@ export default function HomeDashboard() {
         {/* Greeting */}
         <div style={styles.headerRow}>
           <div>
-                        <h1 style={styles.greeting}>
+            <h1 style={styles.greeting}>
               {profile && profile.name ? (
                 <>
                   {greetingWord()},{" "}
@@ -379,30 +468,58 @@ export default function HomeDashboard() {
               />
             </div>
 
-            <button
-              style={styles.heroRow}
-              onClick={matchState.status !== "loading" ? checkMatches : undefined}
-            >
-              <FlaskConical size={18} color={theme.gold} />
-              <span style={styles.heroRowText}>
-                {matchState.status === "idle" && "Tap to check clinical trial matches"}
-                {matchState.status === "loading" && (
-                  <>
-                    <Loader2
-                      size={14}
-                      className="spin"
-                      style={{ verticalAlign: "middle", marginRight: "6px" }}
-                    />
-                    Checking your matches…
-                  </>
-                )}
-                {matchState.status === "done" &&
-                  `${matchState.trialCount} clinical trial${
-                    matchState.trialCount !== 1 ? "s" : ""
-                  } found for your profile`}
-                {matchState.status === "error" && "Couldn't check right now — tap to retry"}
-              </span>
-            </button>
+            <ul style={styles.checklist}>
+              <li>
+                <button
+                  type="button"
+                  style={styles.checkRow}
+                  onClick={matchState.status !== "loading" ? checkMatches : undefined}
+                >
+                  <CheckMark done={matchState.status === "done"} />
+                  <span style={styles.checkText}>
+                    <span style={styles.checkLabel}>
+                      <span style={styles.srOnly}>
+                        {matchState.status === "done" ? "Done: " : "To do: "}
+                      </span>
+                      {matchState.status === "idle" && "Check clinical trial matches"}
+                      {matchState.status === "loading" && (
+                        <>
+                          <Loader2
+                            size={14}
+                            className="spin"
+                            style={{ verticalAlign: "middle", marginRight: "6px" }}
+                          />
+                          Checking your matches…
+                        </>
+                      )}
+                      {matchState.status === "done" &&
+                        `${matchState.trialCount} clinical trial${
+                          matchState.trialCount !== 1 ? "s" : ""
+                        } found for your profile`}
+                      {matchState.status === "error" &&
+                        "Couldn't check right now — tap to retry"}
+                    </span>
+                  </span>
+                </button>
+              </li>
+              {steps.map(function (step) {
+                return (
+                  <li key={step.key}>
+                    <a href={step.href} style={styles.checkRow}>
+                      <CheckMark done={step.done} />
+                      <span style={styles.checkText}>
+                        <span style={styles.checkLabel}>
+                          <span style={styles.srOnly}>{step.done ? "Done: " : "To do: "}</span>
+                          {step.label}
+                        </span>
+                        {step.sub ? <span style={styles.checkSub}>{step.sub}</span> : null}
+                      </span>
+                      <ChevronRight size={18} color="#D6E3F0" aria-hidden="true" />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
 
             <div style={styles.heroRowStatic}>
               <HandCoins size={18} color={theme.gold} />
@@ -427,119 +544,6 @@ export default function HomeDashboard() {
             )}
           </div>
         </section>
-
-        {/* Coming up */}
-        <a href="/appointments" style={styles.cardGap}>
-          <div style={card}>
-            {nextAppointment ? (
-              <>
-                <div style={styles.dateBadge}>
-                  <span style={styles.dateBadgeMonth}>{apptMonth}</span>
-                  <span style={styles.dateBadgeDay}>{apptDay}</span>
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={styles.cardEyebrow}>Coming up</div>
-                  <div style={styles.cardTitle}>{nextAppointment.title}</div>
-                  <div style={styles.cardSub}>
-                    {nextAppointment.appt_date} at {nextAppointment.appt_time}
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                <div style={styles.iconCircle}>
-                  <Plus size={20} color={theme.navy} />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={styles.cardEyebrow}>Coming up</div>
-                  <div style={styles.cardTitle}>No upcoming appointments</div>
-                  <div style={styles.cardSub}>Tap to add one</div>
-                </div>
-              </>
-            )}
-            <ChevronRight size={20} color={theme.navy} />
-          </div>
-        </a>
-
-        {/* Medications */}
-        <a href="/medications" style={styles.cardGap}>
-          <div style={card}>
-            <div style={styles.iconCircle}>
-              <Pill size={20} color={theme.navy} />
-            </div>
-            <div style={{ flex: 1 }}>
-              <div style={styles.cardTitle}>
-                {activeMeds.length > 0
-                  ? `${activeMeds.length} active medication${activeMeds.length !== 1 ? "s" : ""}`
-                  : "No medications tracked yet"}
-              </div>
-              <div style={styles.cardSub}>
-                {activeMeds.length > 0
-                  ? activeMeds
-                      .slice(0, 2)
-                      .map((m) => m.name)
-                      .join(", ") +
-                    (activeMeds.length > 2 ? `, +${activeMeds.length - 2} more` : "")
-                  : "Tap to add your first one"}
-              </div>
-            </div>
-            <ChevronRight size={20} color={theme.navy} />
-          </div>
-        </a>
-
-        {/* Applications */}
-        <a href="/application-tracker" style={styles.cardGap}>
-          <div style={card}>
-            <div style={styles.iconCircle}>
-              <Star size={20} color={theme.navy} />
-            </div>
-            <div style={{ flex: 1 }}>
-              <div style={styles.cardTitle}>
-                {activeApps.length > 0
-                  ? `${activeApps.length} application${activeApps.length !== 1 ? "s" : ""} in progress`
-                  : "No applications in progress"}
-              </div>
-              <div style={styles.cardSub}>
-                {activeApps.length > 0
-                  ? activeApps
-                      .slice(0, 2)
-                      .map((a) => a.name)
-                      .join(", ") +
-                    (activeApps.length > 2 ? `, +${activeApps.length - 2} more` : "")
-                  : "Trials and assistance you apply to will show up here"}
-              </div>
-            </div>
-            <ChevronRight size={20} color={theme.navy} />
-          </div>
-        </a>
-
-        {/* Care Circle */}
-        <a href="/care-circle" style={styles.cardGap}>
-          <div style={card}>
-            <div style={{ ...styles.iconCircle, background: theme.navy }}>
-              <Heart size={20} color={theme.gold} />
-            </div>
-            <div style={{ flex: 1 }}>
-              <div style={styles.cardTitle}>
-                {careCircle.memberCount > 0
-                  ? `Care Circle · ${careCircle.memberCount} member${
-                      careCircle.memberCount !== 1 ? "s" : ""
-                    }`
-                  : "Set up your Care Circle"}
-              </div>
-              <div style={styles.cardSub}>
-                {careCircle.lastUpdate
-                  ? `Last update: ${careCircle.lastUpdate.message.slice(0, 60)}${
-                      careCircle.lastUpdate.message.length > 60 ? "…" : ""
-                    }`
-                  : careCircle.memberCount > 0
-                  ? "Send an update to your circle"
-                  : "Invite loved ones to stay informed"}
-              </div>
-            </div>
-            <ChevronRight size={20} color={theme.navy} />
-          </div>
-        </a>
 
         {/* Ask your oncologist */}
         <div style={{ ...card, flexDirection: "column", alignItems: "stretch", gap: "10px" }}>
@@ -598,11 +602,6 @@ const styles = {
     justifyContent: "space-between",
     marginBottom: "16px",
   },
-  dateLine: {
-    fontSize: "13px",
-    fontWeight: 500,
-    color: theme.slate,
-  },
   greeting: {
     margin: "2px 0 0",
     fontFamily: fonts.heading,
@@ -610,30 +609,6 @@ const styles = {
     fontSize: "30px",
     lineHeight: 1.1,
     color: theme.navy,
-  },
-    greetingName: {
-    fontStyle: "italic",
-    color: theme.slate,
-  },
-  diagnosisLine: {
-    fontSize: "13px",
-    color: theme.muted,
-    marginTop: "4px",
-  },
-  avatar: {
-    width: "44px",
-    height: "44px",
-    borderRadius: "50%",
-    background: theme.navy,
-    color: theme.gold,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    fontFamily: fonts.heading,
-    fontWeight: 600,
-    fontSize: "20px",
-    textDecoration: "none",
-    flexShrink: 0,
   },
 
   ringWrap: {
@@ -696,28 +671,11 @@ const styles = {
     background: theme.gold,
     transition: "width 0.4s ease",
   },
-  heroRow: {
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-    width: "100%",
-    background: "rgba(255,255,255,0.08)",
-    border: "1px solid rgba(255,255,255,0.18)",
-    borderRadius: "14px",
-    padding: "12px 14px",
-    color: "#FFFFFF",
-    fontFamily: fonts.body,
-    fontSize: "14px",
-    fontWeight: 600,
-    textAlign: "left",
-    cursor: "pointer",
-    minHeight: "44px",
-  },
   heroRowStatic: {
     display: "flex",
     alignItems: "center",
-    gap: "10px",
-    padding: "12px 14px 0",
+    gap: "15px",
+    padding: "10px 0 0 3px",
     fontSize: "14px",
     color: "#D6E3F0",
   },
@@ -728,7 +686,7 @@ const styles = {
     display: "flex",
     gap: "16px",
     flexWrap: "wrap",
-    padding: "12px 14px 0",
+    padding: "10px 0 0 36px",
   },
   heroLink: {
     color: theme.gold,
@@ -737,17 +695,79 @@ const styles = {
     textDecoration: "none",
   },
 
-  cardGap: {
-    display: "block",
-    textDecoration: "none",
-    marginBottom: "14px",
-  },
-  cardEyebrow: {
-    fontSize: "12px",
-    fontWeight: 600,
-    letterSpacing: "0.06em",
-    textTransform: "uppercase",
+  greetingName: {
+    fontStyle: "italic",
     color: theme.slate,
+  },
+  checklist: {
+    listStyle: "none",
+    margin: "0",
+    padding: "0",
+  },
+  checkRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: "12px",
+    width: "100%",
+    minHeight: "48px",
+    padding: "6px 0",
+    background: "none",
+    border: "none",
+    color: "#FFFFFF",
+    fontFamily: fonts.body,
+    textAlign: "left",
+    textDecoration: "none",
+    cursor: "pointer",
+    boxSizing: "border-box",
+  },
+  checkOpen: {
+    width: "24px",
+    height: "24px",
+    borderRadius: "50%",
+    border: "2px solid rgba(255,255,255,0.8)",
+    boxSizing: "border-box",
+    flexShrink: 0,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  checkDone: {
+    width: "24px",
+    height: "24px",
+    borderRadius: "50%",
+    background: theme.gold,
+    flexShrink: 0,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  checkText: {
+    flex: 1,
+    minWidth: 0,
+    display: "flex",
+    flexDirection: "column",
+  },
+  checkLabel: {
+    fontSize: "15px",
+    fontWeight: 600,
+    lineHeight: 1.3,
+  },
+  checkSub: {
+    fontSize: "13px",
+    color: "#D6E3F0",
+    marginTop: "2px",
+    lineHeight: 1.3,
+  },
+  srOnly: {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    padding: 0,
+    margin: "-1px",
+    overflow: "hidden",
+    clip: "rect(0,0,0,0)",
+    whiteSpace: "nowrap",
+    border: 0,
   },
   cardTitle: {
     fontFamily: fonts.heading,
@@ -769,29 +789,6 @@ const styles = {
     alignItems: "center",
     justifyContent: "center",
     flexShrink: 0,
-  },
-  dateBadge: {
-    width: "48px",
-    height: "52px",
-    borderRadius: "12px",
-    background: theme.paleBlue,
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    flexShrink: 0,
-  },
-  dateBadgeMonth: {
-    fontSize: "12px",
-    fontWeight: 600,
-    color: theme.slate,
-  },
-  dateBadgeDay: {
-    fontFamily: fonts.heading,
-    fontWeight: 600,
-    fontSize: "22px",
-    lineHeight: 1,
-    color: theme.navy,
   },
 
   qList: {
