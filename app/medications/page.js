@@ -134,6 +134,10 @@ export default function MedicationsPage() {
 
   return (
     <div style={styles.page}>
+      <style>{`
+        .ha-field::-webkit-date-and-time-value { text-align: left; min-height: 20px; }
+        .ha-field::-webkit-datetime-edit { padding: 0; }
+      `}</style>
       <div style={styles.header}>
         <div>
           <h1 style={styles.heading}>Medication Tracker</h1>
@@ -213,6 +217,7 @@ export default function MedicationsPage() {
             {reminderTimes.map((t, i) => (
               <div key={i} style={styles.reminderRow}>
                 <input
+                  className="ha-field"
                   style={{ ...styles.input, marginBottom: 0, flex: 1 }}
                   type="time"
                   value={t}
@@ -406,8 +411,9 @@ const styles = {
     display: "block",
     width: "100%",
     minWidth: 0,
-    height: "48px",
-    padding: "0 12px",
+    minHeight: "48px",
+    padding: "13px 12px",
+    lineHeight: "20px",
     marginBottom: "12px",
     borderRadius: "10px",
     border: `1px solid ${theme.mountain}`,
