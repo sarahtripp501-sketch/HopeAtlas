@@ -919,7 +919,7 @@ const styles = {
     width: "2px",
     flex: 1,
     marginTop: "4px",
-    marginBottom: "-4px",
+    marginBottom: "-8px",
     borderRadius: "1px",
   },
   tlDotDone: {
@@ -937,7 +937,8 @@ const styles = {
     height: "24px",
     borderRadius: "50%",
     border: `2px solid ${theme.gold}`,
-    background: "rgba(242,181,68,0.25)",
+    background: theme.gold,
+    boxShadow: "inset 0 0 0 4px #2A3D5F",
     boxSizing: "border-box",
     flexShrink: 0,
   },
