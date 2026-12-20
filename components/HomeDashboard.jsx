@@ -75,9 +75,12 @@ function apptWhen(dateStr) {
   return mon.charAt(0) + mon.slice(1).toLowerCase() + " " + parseInt(parts[2], 10);
 }
 
-function CheckMark({ done }) {
+function CheckMark({ done, light }) {
   return (
-    <span style={done ? styles.checkDone : styles.checkOpen} aria-hidden="true">
+    <span
+      style={done ? styles.checkDone : light ? styles.checkOpenLight : styles.checkOpen}
+      aria-hidden="true"
+    >
       {done && <Check size={14} color={theme.navy} strokeWidth={3} />}
     </span>
   );
@@ -352,13 +355,12 @@ export default function HomeDashboard() {
   );
 
   const stepsDone = [
-    matchState.status === "done",
     !!nextAppointment,
     activeMeds.length > 0,
     activeApps.length > 0,
     careCircle.memberCount > 0,
   ].filter(Boolean).length;
-  const stepsTotal = 5;
+  const stepsTotal = 4;
 
   const apptTime = nextAppointment ? formatTime(nextAppointment.appt_time) : "";
   const apptSub = nextAppointment
@@ -613,7 +615,7 @@ export default function HomeDashboard() {
           <img src="/home-landscape.png" alt="" aria-hidden="true" style={styles.heroArt} />
 
           <div style={styles.heroContent}>
-            {timelineMode ? (
+            {(
               <>
                 <div style={styles.heroEyebrow}>{todayLabel}</div>
                 <div style={styles.heroTitle}>
@@ -705,43 +707,13 @@ export default function HomeDashboard() {
                   </button>
                 )}
 
-                <ul style={{ ...styles.checklist, marginTop: "8px" }}>{trialsRow}</ul>
-              </>
-            ) : (
-              <>
-                <div style={styles.heroEyebrow}>Your path for today</div>
-                <div style={styles.heroTitle}>
-                  {stepsDone} of {stepsTotal} steps set up
-                </div>
-                <div style={styles.progressTrack}>
-                  <div
-                    style={{
-                      ...styles.progressFill,
-                      width: `${(stepsDone / stepsTotal) * 100}%`,
-                    }}
-                  />
-                </div>
+                {!timelineMode && (
+                  <p style={styles.tlHint}>
+                    Add a medication or appointment and it will show up here.
+                  </p>
+                )}
 
-                <ul style={styles.checklist}>
-                  {trialsRow}
-                  {steps.map(function (step) {
-                    return (
-                      <li key={step.key}>
-                        <a href={step.href} style={styles.checkRow}>
-                          <CheckMark done={step.done} />
-                          <span style={styles.checkText}>
-                            <span style={styles.checkLabel}>
-                              <span style={styles.srOnly}>{step.done ? "Done: " : "To do: "}</span>
-                              {step.label}
-                            </span>
-                            {step.sub ? <span style={styles.checkSub}>{step.sub}</span> : null}
-                          </span>
-                          <ChevronRight size={18} color="#D6E3F0" aria-hidden="true" />
-                        </a>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <ul style={{ ...styles.checklist, marginTop: "8px" }}>{trialsRow}</ul>
               </>
             )}
 
@@ -768,6 +740,45 @@ export default function HomeDashboard() {
             )}
           </div>
         </section>
+
+        {/* Get set up */}
+        {stepsDone < stepsTotal && (
+          <section style={styles.setupCard} aria-labelledby="setup-title">
+            <div style={styles.setupHead}>
+              <h2 id="setup-title" style={styles.setupTitle}>Get set up</h2>
+              <span style={styles.setupCount}>
+                {stepsDone} of {stepsTotal}
+              </span>
+            </div>
+            <div style={styles.setupTrack}>
+              <div
+                style={{
+                  ...styles.setupFill,
+                  width: `${(stepsDone / stepsTotal) * 100}%`,
+                }}
+              />
+            </div>
+            <ul style={styles.checklist}>
+              {steps.map(function (step) {
+                return (
+                  <li key={step.key}>
+                    <a href={step.href} style={styles.setupRow}>
+                      <CheckMark done={step.done} light />
+                      <span style={styles.checkText}>
+                        <span style={styles.setupLabel}>
+                          <span style={styles.srOnly}>{step.done ? "Done: " : "To do: "}</span>
+                          {step.label}
+                        </span>
+                        {step.sub ? <span style={styles.setupSub}>{step.sub}</span> : null}
+                      </span>
+                      <ChevronRight size={18} color={theme.slate} aria-hidden="true" />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
 
         {/* Ask your oncologist */}
         <div style={{ ...card, flexDirection: "column", alignItems: "stretch", gap: "10px" }}>
@@ -1058,6 +1069,81 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+  },
+  checkOpenLight: {
+    width: "24px",
+    height: "24px",
+    borderRadius: "50%",
+    border: `2px solid ${theme.slate}`,
+    boxSizing: "border-box",
+    flexShrink: 0,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  tlHint: {
+    margin: "0 0 4px 36px",
+    fontSize: "13px",
+    color: "#D6E3F0",
+    lineHeight: 1.4,
+  },
+  setupCard: {
+    background: "#FFFFFF",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "20px",
+    padding: "16px 16px 8px",
+    marginBottom: "14px",
+  },
+  setupHead: {
+    display: "flex",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+  },
+  setupTitle: {
+    fontFamily: fonts.heading,
+    fontWeight: 600,
+    fontSize: "18px",
+    color: theme.navy,
+    margin: 0,
+  },
+  setupCount: {
+    fontSize: "14px",
+    fontWeight: 600,
+    color: theme.muted,
+  },
+  setupTrack: {
+    height: "8px",
+    borderRadius: "4px",
+    background: theme.track,
+    margin: "10px 0 8px",
+  },
+  setupFill: {
+    height: "8px",
+    borderRadius: "4px",
+    background: theme.slate,
+    transition: "width 0.4s ease",
+  },
+  setupRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: "12px",
+    minHeight: "52px",
+    padding: "6px 0",
+    color: theme.navy,
+    textDecoration: "none",
+    boxSizing: "border-box",
+  },
+  setupLabel: {
+    fontSize: "15px",
+    fontWeight: 600,
+    lineHeight: 1.3,
+    color: theme.navy,
+  },
+  setupSub: {
+    fontSize: "13px",
+    color: theme.muted,
+    marginTop: "2px",
+    lineHeight: 1.3,
   },
   checkDone: {
     width: "24px",
