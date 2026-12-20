@@ -34,6 +34,7 @@ export default function AppointmentsPage() {
   const [time, setTime] = useState("");
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     loadAppointments();
@@ -61,6 +62,7 @@ export default function AppointmentsPage() {
     setTitle("");
     setDate("");
     setTime("");
+    setError("");
     setShowForm(true);
   }
 
@@ -68,36 +70,43 @@ export default function AppointmentsPage() {
     setEditingId(appt.id);
     setTitle(appt.title);
     setDate(appt.appt_date);
-    setTime(appt.appt_time);
+    setTime(appt.appt_time || "");
+    setError("");
     setShowForm(true);
   }
 
   async function handleSave() {
-    if (!title || !date || !time) return;
+    if (!title.trim() || !date) {
+      setError("Please add a title and a date.");
+      return;
+    }
+    setError("");
 
     const sessionId = await getOrCreateSessionId();
 
     if (editingId) {
       const { error } = await supabase
         .from("appointments")
-        .update({ title, appt_date: date, appt_time: time })
+        .update({ title: title.trim(), appt_date: date, appt_time: time || null })
         .eq("id", editingId)
         .eq("session_id", sessionId);
 
       if (error) {
         console.error(error);
+        setError("Couldn't save. Please try again.");
         return;
       }
     } else {
       const { error } = await supabase.from("appointments").insert({
         session_id: sessionId,
-        title,
+        title: title.trim(),
         appt_date: date,
-        appt_time: time,
+        appt_time: time || null,
       });
 
       if (error) {
         console.error(error);
+        setError("Couldn't save. Please try again.");
         return;
       }
     }
@@ -134,44 +143,55 @@ export default function AppointmentsPage() {
     <div style={styles.page}>
       <div style={styles.header}>
         <h1 style={styles.heading}>Appointment Organizer</h1>
-        <button style={styles.addButton} onClick={openNewForm}>
+        <button style={styles.addButton} onClick={openNewForm} aria-label="Add appointment">
           <Plus size={20} />
         </button>
       </div>
 
       {showForm && (
         <div style={styles.formOverlay}>
-          <div style={styles.formCard}>
+          <div style={styles.formCard} role="dialog" aria-modal="true" aria-labelledby="appt-form-title">
             <div style={styles.formHeader}>
-              <span style={styles.formTitle}>
+              <span id="appt-form-title" style={styles.formTitle}>
                 {editingId ? "Edit Appointment" : "New Appointment"}
               </span>
               <button
                 style={styles.closeButton}
                 onClick={() => setShowForm(false)}
+                aria-label="Close"
               >
                 <X size={20} />
               </button>
             </div>
 
+            <label htmlFor="appt-title" style={styles.label}>Title</label>
             <input
+              id="appt-title"
               style={styles.input}
-              placeholder="Title"
+              placeholder="e.g. Oncology follow-up"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
+            <label htmlFor="appt-date" style={styles.label}>Date</label>
             <input
+              id="appt-date"
               style={styles.input}
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
             />
+            <label htmlFor="appt-time" style={styles.label}>Time (optional)</label>
             <input
+              id="appt-time"
               style={styles.input}
               type="time"
               value={time}
               onChange={(e) => setTime(e.target.value)}
             />
+
+            {error && (
+              <p role="alert" style={styles.error}>{error}</p>
+            )}
 
             <button style={styles.saveButton} onClick={handleSave}>
               Save
@@ -199,13 +219,17 @@ export default function AppointmentsPage() {
 }
 
 function AppointmentItem({ appt, onEdit, onDelete }) {
-  const startDate = buildDate(appt.appt_date, appt.appt_time);
-  const endDate = new Date(startDate.getTime() + 60 * 60 * 1000); // default 1hr
+  // No time entered = an all-day calendar event; otherwise default to 1 hour.
+  const allDay = !appt.appt_time;
+  const startDate = buildDate(appt.appt_date, appt.appt_time || "00:00");
+  const endDate = new Date(
+    startDate.getTime() + (allDay ? 24 * 60 * 60 * 1000 : 60 * 60 * 1000)
+  );
 
-  const googleUrl = buildGoogleCalendarUrl(appt.title, startDate, endDate);
+  const googleUrl = buildGoogleCalendarUrl(appt.title, startDate, endDate, allDay);
 
   function downloadIcs() {
-    const ics = buildIcs(appt.title, startDate, endDate);
+    const ics = buildIcs(appt.title, startDate, endDate, allDay);
     const blob = new Blob([ics], { type: "text/calendar" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -221,7 +245,8 @@ function AppointmentItem({ appt, onEdit, onDelete }) {
         <div>
           <div style={styles.itemTitle}>{appt.title}</div>
           <div style={styles.itemMeta}>
-            {formatDateReadable(appt.appt_date)} at {formatTime12hr(appt.appt_time)}
+            {formatDateReadable(appt.appt_date)}
+            {appt.appt_time ? ` at ${formatTime12hr(appt.appt_time)}` : ""}
           </div>
         </div>
         <div style={{ display: "flex", gap: "6px" }}>
@@ -275,16 +300,22 @@ function toUtcStamp(d) {
   );
 }
 
-function buildGoogleCalendarUrl(title, start, end) {
+function toLocalDateStamp(d) {
+  return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+}
+
+function buildGoogleCalendarUrl(title, start, end, allDay) {
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: title,
-    dates: `${toUtcStamp(start)}/${toUtcStamp(end)}`,
+    dates: allDay
+      ? `${toLocalDateStamp(start)}/${toLocalDateStamp(end)}`
+      : `${toUtcStamp(start)}/${toUtcStamp(end)}`,
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
-function buildIcs(title, start, end) {
+function buildIcs(title, start, end, allDay) {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -292,8 +323,8 @@ function buildIcs(title, start, end) {
     "BEGIN:VEVENT",
     `UID:${Date.now()}@hopeatlas.co`,
     `DTSTAMP:${toUtcStamp(new Date())}`,
-    `DTSTART:${toUtcStamp(start)}`,
-    `DTEND:${toUtcStamp(end)}`,
+    allDay ? `DTSTART;VALUE=DATE:${toLocalDateStamp(start)}` : `DTSTART:${toUtcStamp(start)}`,
+    allDay ? `DTEND;VALUE=DATE:${toLocalDateStamp(end)}` : `DTEND:${toUtcStamp(end)}`,
     `SUMMARY:${title}`,
     "END:VEVENT",
     "END:VCALENDAR",
@@ -367,28 +398,60 @@ const styles = {
     fontSize: "20px",
     color: theme.navy,
   },
-  closeButton: { background: "none", border: "none", cursor: "pointer", color: theme.navy },
+  closeButton: {
+    background: "none",
+    border: "none",
+    cursor: "pointer",
+    color: theme.navy,
+    width: "44px",
+    height: "44px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  label: {
+    display: "block",
+    fontSize: "14px",
+    fontWeight: 600,
+    color: theme.navy,
+    marginBottom: "4px",
+  },
+  // Same height and width for text, date and time fields; appearance:none and
+  // minWidth:0 stop iPhone date/time inputs from overflowing the card.
   input: {
+    display: "block",
     width: "100%",
-    padding: "11px",
-    marginBottom: "10px",
+    minWidth: 0,
+    height: "48px",
+    padding: "0 12px",
+    marginBottom: "12px",
     borderRadius: "10px",
     border: `1px solid ${theme.mountain}`,
-    fontSize: "14px",
+    fontSize: "16px",
     fontFamily: "inherit",
+    textAlign: "left",
     background: "#FFFFFF",
     color: theme.navy,
     boxSizing: "border-box",
+    WebkitAppearance: "none",
+    appearance: "none",
+  },
+  error: {
+    margin: "0 0 10px",
+    fontSize: "14px",
+    color: "#9B2C2C",
+    fontWeight: 600,
   },
   saveButton: {
     width: "100%",
+    minHeight: "48px",
     padding: "12px",
     borderRadius: "12px",
     border: "none",
     background: theme.navy,
     color: "#FFFFFF",
     fontWeight: 600,
-    fontSize: "14px",
+    fontSize: "16px",
     cursor: "pointer",
   },
   list: { display: "flex", flexDirection: "column", gap: "12px" },
@@ -420,8 +483,8 @@ const styles = {
     background: "#FFFFFF",
     border: `1px solid ${theme.mountain}`,
     borderRadius: "10px",
-    width: "36px",
-    height: "36px",
+    width: "44px",
+    height: "44px",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
