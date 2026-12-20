@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import {
   HandCoins,
+  FlaskConical,
   Check,
   FileText,
   Loader2,
@@ -151,7 +152,7 @@ export default function HomeDashboard() {
   }, []);
 
   async function loadNextAppointment(sessionId) {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localDateString(new Date());
 
     const { data, error } = await supabase
       .from("appointments")
@@ -496,12 +497,11 @@ export default function HomeDashboard() {
         style={styles.checkRow}
         onClick={matchState.status !== "loading" ? checkMatches : undefined}
       >
-        <CheckMark done={matchState.status === "done"} />
+        <span style={styles.matchIcon} aria-hidden="true">
+          <FlaskConical size={20} color={theme.gold} />
+        </span>
         <span style={styles.checkText}>
           <span style={styles.checkLabel}>
-            <span style={styles.srOnly}>
-              {matchState.status === "done" ? "Done: " : "To do: "}
-            </span>
             {matchState.status === "idle" && "Check clinical trial matches"}
             {matchState.status === "loading" && (
               <>
@@ -713,7 +713,7 @@ export default function HomeDashboard() {
                   </p>
                 )}
 
-                <ul style={{ ...styles.checklist, marginTop: "8px" }}>{trialsRow}</ul>
+                <ul style={{ ...styles.checklist, ...styles.matchDivider }}>{trialsRow}</ul>
               </>
             )}
 
@@ -1080,6 +1080,19 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+  },
+  matchIcon: {
+    width: "24px",
+    height: "24px",
+    flexShrink: 0,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  matchDivider: {
+    marginTop: "8px",
+    paddingTop: "6px",
+    borderTop: "1px solid rgba(255,255,255,0.18)",
   },
   tlHint: {
     margin: "0 0 4px 36px",
