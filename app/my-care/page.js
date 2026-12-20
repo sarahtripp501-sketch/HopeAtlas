@@ -2,6 +2,8 @@
 
 import {
   Compass,
+  Pill,
+  CalendarDays,
   Clock,
   Activity,
   FileText,
@@ -16,6 +18,18 @@ const ITEMS = [
     title: "My Journey",
     desc: "Your diagnosis, treatments and next steps in one place.",
     icon: Compass,
+  },
+  {
+    href: "/medications",
+    title: "Medications",
+    desc: "Your active medications, doses and refills.",
+    icon: Pill,
+  },
+  {
+    href: "/appointments",
+    title: "Appointments",
+    desc: "Upcoming visits, with time and place.",
+    icon: CalendarDays,
   },
   {
     href: "/timeline",

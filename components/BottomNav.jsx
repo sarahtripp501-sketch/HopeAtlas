@@ -26,6 +26,8 @@ const TABS = [
     match: [
       "/my-care",
       "/discover",
+      "/medications",
+      "/appointments",
       "/timeline",
       "/symptoms",
       "/summary",
@@ -85,47 +87,47 @@ export default function BottomNav() {
   }
 
   return (
-        <nav aria-label="Main" style={styles.bar}>
+    <nav aria-label="Main" style={styles.bar}>
       <div style={styles.inner}>
-      {TABS.map((tab) => {
-        const active = isActive(pathname, tab.match);
-        const Icon = tab.icon;
-        return (
-          <a
-            key={tab.href}
-            href={tab.href}
-            style={{ ...styles.tab, color: active ? theme.navy : theme.muted }}
-            aria-current={active ? "page" : undefined}
-            aria-label={tab.fullLabel || tab.label}
-          >
-            <Icon size={24} strokeWidth={active ? 2.2 : 1.8} />
-            <span
-              style={{
-                fontFamily: fonts.body,
-                fontSize: "12px",
-                fontWeight: active ? 600 : 500,
-                marginTop: "2px",
-                whiteSpace: "nowrap",
-              }}
+        {TABS.map((tab) => {
+          const active = isActive(pathname, tab.match);
+          const Icon = tab.icon;
+          return (
+            <a
+              key={tab.href}
+              href={tab.href}
+              style={{ ...styles.tab, color: active ? theme.navy : theme.muted }}
+              aria-current={active ? "page" : undefined}
+              aria-label={tab.fullLabel || tab.label}
             >
-              {tab.label}
-            </span>
-            <span
-              style={{
-                ...styles.dot,
-                background: active ? theme.gold : "transparent",
-              }}
-            />
-          </a>
-        );
-           })}
+              <Icon size={24} strokeWidth={active ? 2.2 : 1.8} />
+              <span
+                style={{
+                  fontFamily: fonts.body,
+                  fontSize: "12px",
+                  fontWeight: active ? 600 : 500,
+                  marginTop: "2px",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {tab.label}
+              </span>
+              <span
+                style={{
+                  ...styles.dot,
+                  background: active ? theme.gold : "transparent",
+                }}
+              />
+            </a>
+          );
+        })}
       </div>
     </nav>
   );
 }
 
 const styles = {
-    bar: {
+  bar: {
     position: "fixed",
     bottom: 0,
     left: 0,

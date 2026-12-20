@@ -207,7 +207,7 @@ export default function SummaryPage() {
           })()}
         </Section>
 
-        <Section title="Next Appointment">
+        <Section title="Next Appointment" editHref="/appointments">
           {nextAppointment ? (
             <p style={styles.plainText}>
               {nextAppointment.title} — {formatDate(nextAppointment.appt_date)}{nextAppointment.appt_time ? ` at ${formatTime(nextAppointment.appt_time)}` : ""}
@@ -217,7 +217,7 @@ export default function SummaryPage() {
           )}
         </Section>
 
-        <Section title="Active Medications">
+        <Section title="Active Medications" editHref="/medications">
           {activeMeds.length > 0 ? (
             <ul style={styles.plainList}>
               {activeMeds.map((m) => (
@@ -284,10 +284,17 @@ export default function SummaryPage() {
   );
 }
 
-function Section({ title, children }) {
+function Section({ title, editHref, children }) {
   return (
     <div style={styles.section}>
-      <h2 style={styles.sectionTitle}>{title}</h2>
+      <div style={styles.sectionHead}>
+        <h2 style={styles.sectionTitle}>{title}</h2>
+        {editHref && (
+          <a href={editHref} className="no-print" style={styles.editLink}>
+            Edit
+          </a>
+        )}
+      </div>
       {children}
     </div>
   );
@@ -355,15 +362,32 @@ const styles = {
   generatedDate: { fontSize: "13px", color: theme.muted, marginTop: "4px", marginBottom: "10px" },
   intro: { fontSize: "14px", color: theme.muted, lineHeight: 1.6, marginBottom: "22px" },
   section: { marginBottom: "22px" },
+  sectionHead: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "12px",
+    borderBottom: `1.5px solid ${theme.navy}`,
+    marginBottom: "10px",
+  },
   sectionTitle: {
     fontSize: "13px",
     fontWeight: 700,
     textTransform: "uppercase",
     letterSpacing: "0.06em",
     color: theme.slate,
-    borderBottom: `1.5px solid ${theme.navy}`,
+    margin: 0,
     paddingBottom: "6px",
-    marginBottom: "10px",
+  },
+  editLink: {
+    display: "inline-flex",
+    alignItems: "center",
+    minHeight: "44px",
+    padding: "0 4px",
+    fontSize: "14px",
+    fontWeight: 600,
+    color: theme.slate,
+    textDecoration: "underline",
   },
   fieldRow: { fontSize: "14.5px", color: theme.navy, marginBottom: "4px" },
   fieldLabel: { fontWeight: 600 },
