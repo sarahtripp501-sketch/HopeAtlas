@@ -4,9 +4,10 @@ import TopBar from "../components/TopBar";
 import BottomNav from "../components/BottomNav";
 import ThemeInit from "../components/ThemeInit";
 
+// No fixed weight: Fraunces loads as a variable font, so every weight
+// (400, 500, 600...) and the italic render as real glyphs, not a faked bold/slant.
 const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["500"],
   style: ["normal", "italic"],
   variable: "--font-fraunces",
 });
