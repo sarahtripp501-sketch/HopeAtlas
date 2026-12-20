@@ -5,6 +5,18 @@ import { Plus, X, Pencil, Trash2, TrendingUp } from "lucide-react";
 import { supabase, getOrCreateSessionId } from "../../lib/supabase";
 import { theme, skyGradient, fonts } from "../../lib/theme";
 
+// Today's date on the person's own clock (YYYY-MM-DD). toISOString() uses UTC,
+// which is already "tomorrow" for US evenings and filed check-ins under the wrong day.
+function localDateString(d = new Date()) {
+  return (
+    d.getFullYear() +
+    "-" +
+    String(d.getMonth() + 1).padStart(2, "0") +
+    "-" +
+    String(d.getDate()).padStart(2, "0")
+  );
+}
+
 const SYMPTOM_OPTIONS = [
   "Fatigue",
   "Nausea",
@@ -130,7 +142,7 @@ export default function SymptomsPage() {
   const [customInput, setCustomInput] = useState("");
   const [showCustomInput, setShowCustomInput] = useState(false);
   const [note, setNote] = useState("");
-  const [logDate, setLogDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [logDate, setLogDate] = useState(() => localDateString());
 
   const [showTrends, setShowTrends] = useState(false);
   const [selectedTrendSymptom, setSelectedTrendSymptom] = useState("");
@@ -155,7 +167,7 @@ export default function SymptomsPage() {
     setEditingId(null);
     setSelectedSymptoms({});
     setNote("");
-    setLogDate(new Date().toISOString().slice(0, 10));
+    setLogDate(localDateString());
     setShowForm(true);
   }
 
@@ -545,7 +557,12 @@ const styles = {
   },
   fieldLabel: { fontSize: "13px", fontWeight: 600, color: theme.navy, display: "block", marginBottom: "6px", marginTop: "12px" },
   input: {
+    display: "block",
     width: "100%",
+    minWidth: 0,
+    WebkitAppearance: "none",
+    appearance: "none",
+    textAlign: "left",
     minHeight: "44px",
     padding: "10px 12px",
     marginBottom: "6px",
