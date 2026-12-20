@@ -120,6 +120,10 @@ export default function HomeDashboard() {
   const [activeMeds, setActiveMeds] = useState([]);
   const [applications, setApplications] = useState([]);
   const [askedQuestions, setAskedQuestions] = useState([]);
+  const [todayAppts, setTodayAppts] = useState([]);
+  const [checkedInToday, setCheckedInToday] = useState(false);
+  const [takenToday, setTakenToday] = useState([]);
+  const [showAllSteps, setShowAllSteps] = useState(false);
 
   useEffect(function () {
     (async function () {
@@ -139,6 +143,7 @@ export default function HomeDashboard() {
       loadMedications(id);
       loadApplications(id);
       loadAskedQuestions(id);
+      loadToday(id);
     })();
   }, []);
 
@@ -201,6 +206,59 @@ export default function HomeDashboard() {
       .order("id", { ascending: true });
 
     if (!error) setApplications(data || []);
+  }
+
+  async function loadToday(sessionId) {
+    const today = localDateString(new Date());
+    const [apptRes, symRes, logRes] = await Promise.all([
+      supabase
+        .from("appointments")
+        .select("*")
+        .eq("session_id", sessionId)
+        .eq("appt_date", today)
+        .order("appt_time", { ascending: true }),
+      supabase
+        .from("symptom_logs")
+        .select("id")
+        .eq("session_id", sessionId)
+        .eq("log_date", today)
+        .limit(1),
+      supabase
+        .from("medication_logs")
+        .select("medication_id")
+        .eq("session_id", sessionId)
+        .eq("taken_date", today),
+    ]);
+
+    if (!apptRes.error) setTodayAppts(apptRes.data || []);
+    if (!symRes.error) setCheckedInToday((symRes.data || []).length > 0);
+    if (!logRes.error) setTakenToday((logRes.data || []).map((r) => String(r.medication_id)));
+  }
+
+  async function toggleMed(med) {
+    const medId = String(med.id);
+    const wasTaken = takenToday.includes(medId);
+    setTakenToday((prev) => (wasTaken ? prev.filter((x) => x !== medId) : [...prev, medId]));
+
+    const sessionId = await getOrCreateSessionId();
+    const today = localDateString(new Date());
+    const result = wasTaken
+      ? await supabase
+          .from("medication_logs")
+          .delete()
+          .eq("session_id", sessionId)
+          .eq("medication_id", medId)
+          .eq("taken_date", today)
+      : await supabase
+          .from("medication_logs")
+          .upsert(
+            { session_id: sessionId, medication_id: medId, taken_date: today },
+            { onConflict: "session_id,medication_id,taken_date" }
+          );
+
+    if (result.error) {
+      setTakenToday((prev) => (wasTaken ? [...prev, medId] : prev.filter((x) => x !== medId)));
+    }
   }
 
   async function loadAskedQuestions(sessionId) {
@@ -365,6 +423,106 @@ export default function HomeDashboard() {
     },
   ];
 
+  const now = new Date();
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const todayStr = localDateString(now);
+
+  const timeline = [];
+  activeMeds.forEach(function (m) {
+    timeline.push({
+      key: "med-" + m.id,
+      kind: "med",
+      med: m,
+      done: takenToday.includes(String(m.id)),
+      time: "",
+      label: m.name,
+      sub: [m.dosage, m.frequency].filter(Boolean).join(" · "),
+    });
+  });
+  timeline.push({
+    key: "checkin",
+    kind: "link",
+    href: "/symptoms",
+    done: checkedInToday,
+    time: "",
+    label: "Daily symptom check-in",
+    sub: checkedInToday ? "Logged today" : "Takes about a minute",
+  });
+  todayAppts.forEach(function (a) {
+    const parts = String(a.appt_time || "").split(":");
+    const mins = parts.length > 1 ? parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10) : null;
+    timeline.push({
+      key: "appt-" + a.id,
+      kind: "link",
+      href: "/appointments",
+      done: mins !== null && !isNaN(mins) && mins < nowMinutes,
+      time: formatTime(a.appt_time),
+      label: a.title,
+      sub: a.location || "",
+    });
+  });
+  if (careCircle.memberCount > 0) {
+    const updatedToday =
+      careCircle.lastUpdate &&
+      careCircle.lastUpdate.created_at &&
+      localDateString(new Date(careCircle.lastUpdate.created_at)) === todayStr;
+    timeline.push({
+      key: "circle",
+      kind: "link",
+      href: "/care-circle",
+      done: !!updatedToday,
+      time: "Evening",
+      label: "Update your Care Circle",
+      sub: updatedToday ? "Sent today" : "Share how today went",
+    });
+  }
+
+  const timelineMode = activeMeds.length > 0 || todayAppts.length > 0;
+  const timelineDone = timeline.filter((t) => t.done).length;
+  const nextIndex = timeline.findIndex((t) => !t.done);
+  const visibleTimeline = showAllSteps ? timeline : timeline.slice(0, 5);
+  const todayLabel = now.toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
+
+  const trialsRow = (
+    <li>
+      <button
+        type="button"
+        style={styles.checkRow}
+        onClick={matchState.status !== "loading" ? checkMatches : undefined}
+      >
+        <CheckMark done={matchState.status === "done"} />
+        <span style={styles.checkText}>
+          <span style={styles.checkLabel}>
+            <span style={styles.srOnly}>
+              {matchState.status === "done" ? "Done: " : "To do: "}
+            </span>
+            {matchState.status === "idle" && "Check clinical trial matches"}
+            {matchState.status === "loading" && (
+              <>
+                <Loader2
+                  size={14}
+                  className="spin"
+                  style={{ verticalAlign: "middle", marginRight: "6px" }}
+                />
+                Checking your matches…
+              </>
+            )}
+            {matchState.status === "done" &&
+              `${matchState.trialCount} clinical trial${
+                matchState.trialCount !== 1 ? "s" : ""
+              } found for your profile`}
+            {matchState.status === "error" &&
+              "Couldn't check right now — tap to retry"}
+          </span>
+        </span>
+      </button>
+    </li>
+  );
+
   return (
     <main style={styles.page}>
       {showWelcome && (
@@ -455,71 +613,137 @@ export default function HomeDashboard() {
           <img src="/home-landscape.png" alt="" aria-hidden="true" style={styles.heroArt} />
 
           <div style={styles.heroContent}>
-            <div style={styles.heroEyebrow}>Your path for today</div>
-            <div style={styles.heroTitle}>
-              {stepsDone} of {stepsTotal} steps set up
-            </div>
-            <div style={styles.progressTrack}>
-              <div
-                style={{
-                  ...styles.progressFill,
-                  width: `${(stepsDone / stepsTotal) * 100}%`,
-                }}
-              />
-            </div>
+            {timelineMode ? (
+              <>
+                <div style={styles.heroEyebrow}>{todayLabel}</div>
+                <div style={styles.heroTitle}>
+                  Today, <em style={styles.heroTitleEm}>step by step</em>
+                </div>
+                <div style={styles.heroCount}>
+                  {timelineDone} of {timeline.length} done
+                </div>
+                <div style={styles.progressTrack}>
+                  <div
+                    style={{
+                      ...styles.progressFill,
+                      width: `${(timelineDone / timeline.length) * 100}%`,
+                    }}
+                  />
+                </div>
 
-            <ul style={styles.checklist}>
-              <li>
-                <button
-                  type="button"
-                  style={styles.checkRow}
-                  onClick={matchState.status !== "loading" ? checkMatches : undefined}
-                >
-                  <CheckMark done={matchState.status === "done"} />
-                  <span style={styles.checkText}>
-                    <span style={styles.checkLabel}>
-                      <span style={styles.srOnly}>
-                        {matchState.status === "done" ? "Done: " : "To do: "}
-                      </span>
-                      {matchState.status === "idle" && "Check clinical trial matches"}
-                      {matchState.status === "loading" && (
-                        <>
-                          <Loader2
-                            size={14}
-                            className="spin"
-                            style={{ verticalAlign: "middle", marginRight: "6px" }}
-                          />
-                          Checking your matches…
-                        </>
-                      )}
-                      {matchState.status === "done" &&
-                        `${matchState.trialCount} clinical trial${
-                          matchState.trialCount !== 1 ? "s" : ""
-                        } found for your profile`}
-                      {matchState.status === "error" &&
-                        "Couldn't check right now — tap to retry"}
-                    </span>
-                  </span>
-                </button>
-              </li>
-              {steps.map(function (step) {
-                return (
-                  <li key={step.key}>
-                    <a href={step.href} style={styles.checkRow}>
-                      <CheckMark done={step.done} />
-                      <span style={styles.checkText}>
-                        <span style={styles.checkLabel}>
-                          <span style={styles.srOnly}>{step.done ? "Done: " : "To do: "}</span>
-                          {step.label}
+                <ul style={styles.checklist}>
+                  {visibleTimeline.map(function (item, i) {
+                    const isNext = i === nextIndex;
+                    const isLast = i === visibleTimeline.length - 1;
+                    const dotStyle = item.done
+                      ? styles.tlDotDone
+                      : isNext
+                      ? styles.tlDotNext
+                      : styles.tlDotOpen;
+                    const inner = (
+                      <>
+                        <span style={styles.tlRail} aria-hidden="true">
+                          <span style={dotStyle}>
+                            {item.done && <Check size={14} color={theme.navy} strokeWidth={3} />}
+                          </span>
+                          {!isLast && (
+                            <span
+                              style={{
+                                ...styles.tlLine,
+                                background: item.done ? theme.gold : "rgba(255,255,255,0.25)",
+                              }}
+                            />
+                          )}
                         </span>
-                        {step.sub ? <span style={styles.checkSub}>{step.sub}</span> : null}
-                      </span>
-                      <ChevronRight size={18} color="#D6E3F0" aria-hidden="true" />
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
+                        <span style={styles.tlBody}>
+                          {(item.time || isNext) && (
+                            <span style={styles.tlMeta}>
+                              {item.time ? <span>{item.time}</span> : null}
+                              {isNext ? <span style={styles.tlNextTag}>Next</span> : null}
+                            </span>
+                          )}
+                          <span style={styles.checkLabel}>
+                            <span style={styles.srOnly}>{item.done ? "Done: " : "To do: "}</span>
+                            {item.label}
+                          </span>
+                          {item.sub ? <span style={styles.checkSub}>{item.sub}</span> : null}
+                        </span>
+                      </>
+                    );
+                    return (
+                      <li key={item.key}>
+                        {item.kind === "med" ? (
+                          <button
+                            type="button"
+                            style={styles.tlRow}
+                            aria-pressed={item.done}
+                            onClick={function () {
+                              toggleMed(item.med);
+                            }}
+                          >
+                            {inner}
+                          </button>
+                        ) : (
+                          <a href={item.href} style={styles.tlRow}>
+                            {inner}
+                          </a>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {timeline.length > 5 && (
+                  <button
+                    type="button"
+                    style={styles.tlMore}
+                    onClick={function () {
+                      setShowAllSteps(!showAllSteps);
+                    }}
+                  >
+                    {showAllSteps ? "Show fewer" : `Show all ${timeline.length} steps`}
+                  </button>
+                )}
+
+                <ul style={{ ...styles.checklist, marginTop: "8px" }}>{trialsRow}</ul>
+              </>
+            ) : (
+              <>
+                <div style={styles.heroEyebrow}>Your path for today</div>
+                <div style={styles.heroTitle}>
+                  {stepsDone} of {stepsTotal} steps set up
+                </div>
+                <div style={styles.progressTrack}>
+                  <div
+                    style={{
+                      ...styles.progressFill,
+                      width: `${(stepsDone / stepsTotal) * 100}%`,
+                    }}
+                  />
+                </div>
+
+                <ul style={styles.checklist}>
+                  {trialsRow}
+                  {steps.map(function (step) {
+                    return (
+                      <li key={step.key}>
+                        <a href={step.href} style={styles.checkRow}>
+                          <CheckMark done={step.done} />
+                          <span style={styles.checkText}>
+                            <span style={styles.checkLabel}>
+                              <span style={styles.srOnly}>{step.done ? "Done: " : "To do: "}</span>
+                              {step.label}
+                            </span>
+                            {step.sub ? <span style={styles.checkSub}>{step.sub}</span> : null}
+                          </span>
+                          <ChevronRight size={18} color="#D6E3F0" aria-hidden="true" />
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
 
             <div style={styles.heroRowStatic}>
               <HandCoins size={18} color={theme.gold} />
@@ -658,6 +882,109 @@ const styles = {
     fontWeight: 600,
     fontSize: "24px",
     marginTop: "2px",
+  },
+  heroTitleEm: {
+    fontStyle: "italic",
+    color: theme.gold,
+  },
+  heroCount: {
+    fontSize: "13px",
+    color: "#D6E3F0",
+    marginTop: "4px",
+  },
+  tlRow: {
+    display: "flex",
+    alignItems: "stretch",
+    gap: "12px",
+    width: "100%",
+    padding: 0,
+    background: "none",
+    border: "none",
+    color: "#FFFFFF",
+    fontFamily: fonts.body,
+    textAlign: "left",
+    textDecoration: "none",
+    cursor: "pointer",
+    boxSizing: "border-box",
+  },
+  tlRail: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    width: "24px",
+    flexShrink: 0,
+    paddingTop: "12px",
+  },
+  tlLine: {
+    width: "2px",
+    flex: 1,
+    marginTop: "4px",
+    marginBottom: "-4px",
+    borderRadius: "1px",
+  },
+  tlDotDone: {
+    width: "24px",
+    height: "24px",
+    borderRadius: "50%",
+    background: theme.gold,
+    flexShrink: 0,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  tlDotNext: {
+    width: "24px",
+    height: "24px",
+    borderRadius: "50%",
+    border: `2px solid ${theme.gold}`,
+    background: "rgba(242,181,68,0.25)",
+    boxSizing: "border-box",
+    flexShrink: 0,
+  },
+  tlDotOpen: {
+    width: "24px",
+    height: "24px",
+    borderRadius: "50%",
+    border: "2px solid rgba(255,255,255,0.8)",
+    boxSizing: "border-box",
+    flexShrink: 0,
+  },
+  tlBody: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: "48px",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "center",
+    padding: "8px 0 12px",
+  },
+  tlMeta: {
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    fontSize: "13px",
+    color: "#D6E3F0",
+    marginBottom: "2px",
+  },
+  tlNextTag: {
+    fontSize: "12px",
+    fontWeight: 600,
+    background: theme.gold,
+    color: theme.navy,
+    padding: "1px 8px",
+    borderRadius: "10px",
+  },
+  tlMore: {
+    minHeight: "44px",
+    padding: "0 0 0 36px",
+    background: "none",
+    border: "none",
+    color: theme.gold,
+    fontFamily: fonts.body,
+    fontSize: "14px",
+    fontWeight: 600,
+    textDecoration: "underline",
+    cursor: "pointer",
   },
   progressTrack: {
     height: "8px",
