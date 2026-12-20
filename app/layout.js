@@ -25,8 +25,16 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata = {
-  title: "Find Cancer Support Organizations",
-  description: "Find support, financial, and research organizations by cancer type.",
+  title: "HopeAtlas",
+  description: "Support, financial help, and clinical trials for people with cancer and their caregivers.",
+};
+
+// viewport-fit=cover lets the app draw under the iPhone notch and home bar,
+// so env(safe-area-inset-*) works inside the iOS app.
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }) {
