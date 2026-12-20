@@ -163,9 +163,22 @@ export default function CareCirclePage() {
     loadAll();
   }, []);
 
+  // Deep link: /care-circle?view=updates opens the Send an Update screen
+  // directly (used by the "Update your Care Circle" row on Home).
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get("view");
+    if (v === "updates" || v === "tasks" || v === "notes") setView(v);
+  }, []);
+
   async function loadAll() {
     const sessionId = await getOrCreateSessionId();
-    const today = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const today =
+      now.getFullYear() +
+      "-" +
+      String(now.getMonth() + 1).padStart(2, "0") +
+      "-" +
+      String(now.getDate()).padStart(2, "0");
 
     const [mRes, tRes, uRes, wRes, apptRes, medRes, recentDocRes, recentApptRes, recentPickupRes] = await Promise.all([
       supabase.from("care_circle_members").select("*").eq("session_id", sessionId).order("id"),
@@ -456,7 +469,10 @@ async function handleDeleteWallMessage(id) {
     return (
       <SubView
         view={view}
-        onBack={() => setView("home")}
+        onBack={() => {
+          setView("home");
+          window.history.replaceState(null, "", "/care-circle");
+        }}
         tasks={tasks}
         updates={updates}
         onClaimTask={claimTask}

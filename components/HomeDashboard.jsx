@@ -472,7 +472,7 @@ export default function HomeDashboard() {
     timeline.push({
       key: "circle",
       kind: "link",
-      href: "/care-circle",
+      href: "/care-circle?view=updates",
       done: !!updatedToday,
       time: "Evening",
       label: "Update your Care Circle",
