@@ -17,6 +17,23 @@ function severityInfo(level) {
   return SEVERITY_LEVELS.find((s) => s.level === level) || SEVERITY_LEVELS[2];
 }
 
+function formatTime(t) {
+  if (!t) return "";
+  if (/am|pm/i.test(t)) return t;
+  const [h, m] = String(t).split(":");
+  const hour = parseInt(h, 10);
+  if (isNaN(hour)) return t;
+  const suffix = hour >= 12 ? "PM" : "AM";
+  return `${hour % 12 === 0 ? 12 : hour % 12}:${(m || "00").slice(0, 2)} ${suffix}`;
+}
+
+function formatDate(d) {
+  if (!d) return "";
+  const date = new Date(`${String(d).slice(0, 10)}T00:00:00`);
+  if (isNaN(date.getTime())) return d;
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
 export default function SummaryPage() {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState(null);
@@ -120,7 +137,7 @@ export default function SummaryPage() {
             <ul style={styles.plainList}>
               {diagnosisEvents.map((ev) => (
                 <li key={ev.id}>
-                  {ev.event_date} — {ev.title}
+                  {formatDate(ev.event_date)} — {ev.title}
                   {ev.details ? `: ${ev.details}` : ""}
                   {ev.event_type === "progression" ? " (progression)" : ""}
                 </li>
@@ -171,7 +188,7 @@ export default function SummaryPage() {
                   <ul style={styles.plainList}>
                     {monthLogs.map((log) => (
                       <li key={log.id}>
-                        {log.log_date}
+                        {formatDate(log.log_date)}
                         {(log.entries || []).length > 0 && (
                           <>
                             {" — "}
@@ -193,7 +210,7 @@ export default function SummaryPage() {
         <Section title="Next Appointment">
           {nextAppointment ? (
             <p style={styles.plainText}>
-              {nextAppointment.title} — {nextAppointment.appt_date} at {nextAppointment.appt_time}
+              {nextAppointment.title} — {formatDate(nextAppointment.appt_date)}{nextAppointment.appt_time ? ` at ${formatTime(nextAppointment.appt_time)}` : ""}
             </p>
           ) : (
             <p style={styles.emptyText}>No upcoming appointment on file.</p>
