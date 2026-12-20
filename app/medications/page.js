@@ -18,6 +18,7 @@ export default function MedicationsPage() {
   const [status, setStatus] = useState(STATUS_OPTIONS[0]);
   const [notes, setNotes] = useState("");
   const [reminderTimes, setReminderTimes] = useState([]);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     loadMedications();
@@ -43,6 +44,7 @@ export default function MedicationsPage() {
     setStatus(STATUS_OPTIONS[0]);
     setNotes("");
     setReminderTimes([]);
+    setError("");
     setShowForm(true);
   }
 
@@ -54,6 +56,7 @@ export default function MedicationsPage() {
     setStatus(m.status || STATUS_OPTIONS[0]);
     setNotes(m.notes || "");
     setReminderTimes(m.reminder_times || []);
+    setError("");
     setShowForm(true);
   }
 
@@ -71,27 +74,39 @@ export default function MedicationsPage() {
   }
 
   async function handleSave() {
-    if (!name) return;
+    if (!name.trim()) {
+      setError("Please add the medication name.");
+      return;
+    }
+    setError("");
     const sessionId = await getOrCreateSessionId();
 
     if (editingId) {
       const { error } = await supabase
         .from("medications")
-        .update({ name, dosage, frequency, status, notes, reminder_times: reminderTimes })
+        .update({ name: name.trim(), dosage, frequency, status, notes, reminder_times: reminderTimes })
         .eq("id", editingId)
         .eq("session_id", sessionId);
-      if (error) return console.error(error);
+      if (error) {
+        console.error(error);
+        setError("Couldn't save. Please try again.");
+        return;
+      }
     } else {
       const { error } = await supabase.from("medications").insert({
         session_id: sessionId,
-        name,
+        name: name.trim(),
         dosage,
         frequency,
         status,
         notes,
         reminder_times: reminderTimes,
       });
-      if (error) return console.error(error);
+      if (error) {
+        console.error(error);
+        setError("Couldn't save. Please try again.");
+        return;
+      }
     }
 
     setShowForm(false);
@@ -127,74 +142,102 @@ export default function MedicationsPage() {
             nudge when it's time for a dose.
           </p>
         </div>
-        <button style={styles.addButton} onClick={openNewForm}>
+        <button style={styles.addButton} onClick={openNewForm} aria-label="Add medication">
           <Plus size={20} />
         </button>
       </div>
 
       {showForm && (
         <div style={styles.formOverlay}>
-          <div style={styles.formCard}>
+          <div style={styles.formCard} role="dialog" aria-modal="true" aria-labelledby="med-form-title">
             <div style={styles.formHeader}>
-              <span style={styles.formTitle}>
+              <span id="med-form-title" style={styles.formTitle}>
                 {editingId ? "Edit medication" : "Add medication"}
               </span>
-              <button style={styles.closeButton} onClick={() => setShowForm(false)}>
+              <button
+                style={styles.closeButton}
+                onClick={() => setShowForm(false)}
+                aria-label="Close"
+              >
                 <X size={20} />
               </button>
             </div>
 
+            <label htmlFor="med-name" style={styles.fieldLabel}>Medication name</label>
             <input
+              id="med-name"
               style={styles.input}
-              placeholder="Medication name"
+              placeholder="e.g. Tamoxifen"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
+            <label htmlFor="med-dosage" style={styles.fieldLabel}>Dosage</label>
             <input
+              id="med-dosage"
               style={styles.input}
-              placeholder="Dosage (e.g. 50mg)"
+              placeholder="e.g. 20 mg"
               value={dosage}
               onChange={(e) => setDosage(e.target.value)}
             />
+            <label htmlFor="med-frequency" style={styles.fieldLabel}>Frequency</label>
             <input
+              id="med-frequency"
               style={styles.input}
-              placeholder="Frequency (e.g. Twice daily)"
+              placeholder="e.g. Twice daily"
               value={frequency}
               onChange={(e) => setFrequency(e.target.value)}
             />
-            <select style={styles.input} value={status} onChange={(e) => setStatus(e.target.value)}>
+            <label htmlFor="med-status" style={styles.fieldLabel}>Status</label>
+            <select
+              id="med-status"
+              style={styles.select}
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+            >
               {STATUS_OPTIONS.map((s) => (
                 <option key={s} value={s}>
                   {s}
                 </option>
               ))}
             </select>
+            <label htmlFor="med-notes" style={styles.fieldLabel}>Notes (optional)</label>
             <textarea
-              style={{ ...styles.input, minHeight: "60px" }}
-              placeholder="Notes (optional)"
+              id="med-notes"
+              style={{ ...styles.input, height: "auto", minHeight: "72px", padding: "12px" }}
+              placeholder="Anything to remember"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
 
-            <label style={styles.fieldLabel}>Reminder times (optional)</label>
+            <div style={styles.fieldLabel}>Reminder times (optional)</div>
             {reminderTimes.map((t, i) => (
               <div key={i} style={styles.reminderRow}>
                 <input
                   style={{ ...styles.input, marginBottom: 0, flex: 1 }}
                   type="time"
                   value={t}
+                  aria-label={`Reminder time ${i + 1}`}
                   onChange={(e) => updateReminderTime(i, e.target.value)}
                 />
-                <button style={styles.removeTimeButton} onClick={() => removeReminderTime(i)}>
-                  <X size={14} />
+                <button
+                  type="button"
+                  style={styles.removeTimeButton}
+                  onClick={() => removeReminderTime(i)}
+                  aria-label={`Remove reminder time ${i + 1}`}
+                >
+                  <X size={16} />
                 </button>
               </div>
             ))}
             {reminderTimes.length < 3 && (
-              <button style={styles.addTimeButton} onClick={addReminderTime}>
-                <Clock size={13} style={{ marginRight: "5px" }} />
-                + Add a reminder time
+              <button type="button" style={styles.addTimeButton} onClick={addReminderTime}>
+                <Clock size={14} style={{ marginRight: "6px" }} />
+                Add a reminder time
               </button>
+            )}
+
+            {error && (
+              <p role="alert" style={styles.error}>{error}</p>
             )}
 
             <button style={styles.saveButton} onClick={handleSave}>
@@ -268,11 +311,11 @@ function MedCard({ m, onEdit, onDelete }) {
         {m.notes && <div style={styles.cardNotes}>{m.notes}</div>}
       </div>
       <div style={styles.cardActions}>
-        <button style={styles.iconButton} onClick={onEdit}>
-          <Pencil size={14} />
+        <button style={styles.iconButton} onClick={onEdit} aria-label={`Edit ${m.name}`}>
+          <Pencil size={16} />
         </button>
-        <button style={styles.iconButton} onClick={onDelete}>
-          <Trash2 size={14} />
+        <button style={styles.iconButton} onClick={onDelete} aria-label={`Delete ${m.name}`}>
+          <Trash2 size={16} />
         </button>
       </div>
     </div>
@@ -345,26 +388,64 @@ const styles = {
     fontSize: "20px",
     color: theme.navy,
   },
-  closeButton: { background: "none", border: "none", cursor: "pointer", color: theme.navy },
-  fieldLabel: { fontSize: "12.5px", fontWeight: 600, color: theme.slate, display: "block", marginBottom: "8px", marginTop: "6px" },
+  closeButton: {
+    background: "none",
+    border: "none",
+    cursor: "pointer",
+    color: theme.navy,
+    width: "44px",
+    height: "44px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  fieldLabel: { fontSize: "14px", fontWeight: 600, color: theme.navy, display: "block", marginBottom: "4px", marginTop: "2px" },
+  // Same height and width for every field; minWidth:0 and appearance:none keep
+  // iPhone time inputs inside the card.
   input: {
+    display: "block",
     width: "100%",
-    padding: "11px",
-    marginBottom: "10px",
+    minWidth: 0,
+    height: "48px",
+    padding: "0 12px",
+    marginBottom: "12px",
     borderRadius: "10px",
     border: `1px solid ${theme.mountain}`,
-    fontSize: "14px",
+    fontSize: "16px",
+    fontFamily: "inherit",
+    textAlign: "left",
+    background: "#FFFFFF",
+    color: theme.navy,
+    boxSizing: "border-box",
+    WebkitAppearance: "none",
+    appearance: "none",
+  },
+  select: {
+    display: "block",
+    width: "100%",
+    minWidth: 0,
+    height: "48px",
+    padding: "0 12px",
+    marginBottom: "12px",
+    borderRadius: "10px",
+    border: `1px solid ${theme.mountain}`,
+    fontSize: "16px",
     fontFamily: "inherit",
     background: "#FFFFFF",
     color: theme.navy,
     boxSizing: "border-box",
   },
+  error: { margin: "0 0 10px", fontSize: "14px", color: "#9B2C2C", fontWeight: 600 },
   reminderRow: { display: "flex", gap: "8px", alignItems: "center", marginBottom: "8px" },
   removeTimeButton: {
     background: "#FFFFFF",
     border: `1px solid ${theme.mountain}`,
-    borderRadius: "8px",
-    padding: "10px",
+    borderRadius: "10px",
+    width: "48px",
+    height: "48px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
     cursor: "pointer",
     flexShrink: 0,
     color: theme.navy,
@@ -375,23 +456,25 @@ const styles = {
     background: "none",
     border: `1.5px dashed ${theme.mountain}`,
     borderRadius: "10px",
-    padding: "9px 12px",
-    fontSize: "13px",
+    minHeight: "48px",
+    padding: "0 14px",
+    fontSize: "14px",
     fontWeight: 600,
     color: theme.slate,
     cursor: "pointer",
-    marginBottom: "10px",
+    marginBottom: "12px",
     fontFamily: "inherit",
   },
   saveButton: {
     width: "100%",
+    minHeight: "48px",
     padding: "12px",
     borderRadius: "12px",
     border: "none",
     background: theme.navy,
     color: "#FFFFFF",
     fontWeight: 600,
-    fontSize: "14px",
+    fontSize: "16px",
     cursor: "pointer",
   },
   empty: { color: theme.muted, fontSize: "14px", textAlign: "center", marginTop: "40px" },
@@ -448,8 +531,8 @@ const styles = {
     background: "#FFFFFF",
     border: `1px solid ${theme.mountain}`,
     borderRadius: "10px",
-    width: "36px",
-    height: "36px",
+    width: "44px",
+    height: "44px",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
