@@ -76,6 +76,21 @@ function apptWhen(dateStr) {
   return mon.charAt(0) + mon.slice(1).toLowerCase() + " " + parseInt(parts[2], 10);
 }
 
+// One tick per medication per reminder time per day, e.g. "12|08:00".
+// Meds without reminder times use an empty time: "12|".
+function doseKey(medId, doseTime) {
+  return String(medId) + "|" + (doseTime || "");
+}
+
+function timeToMinutes(t) {
+  const parts = String(t || "").split(":");
+  if (parts.length < 2) return null;
+  const h = parseInt(parts[0], 10);
+  const m = parseInt(parts[1], 10);
+  if (isNaN(h) || isNaN(m)) return null;
+  return h * 60 + m;
+}
+
 function CheckMark({ done, light }) {
   return (
     <span
@@ -229,20 +244,21 @@ export default function HomeDashboard() {
         .limit(1),
       supabase
         .from("medication_logs")
-        .select("medication_id")
+        .select("medication_id, dose_time")
         .eq("session_id", sessionId)
         .eq("taken_date", today),
     ]);
 
     if (!apptRes.error) setTodayAppts(apptRes.data || []);
     if (!symRes.error) setCheckedInToday((symRes.data || []).length > 0);
-    if (!logRes.error) setTakenToday((logRes.data || []).map((r) => String(r.medication_id)));
+    if (!logRes.error) setTakenToday((logRes.data || []).map((r) => doseKey(r.medication_id, r.dose_time)));
   }
 
-  async function toggleMed(med) {
+  async function toggleMed(med, doseTime) {
+    const key = doseKey(med.id, doseTime);
     const medId = String(med.id);
-    const wasTaken = takenToday.includes(medId);
-    setTakenToday((prev) => (wasTaken ? prev.filter((x) => x !== medId) : [...prev, medId]));
+    const wasTaken = takenToday.includes(key);
+    setTakenToday((prev) => (wasTaken ? prev.filter((x) => x !== key) : [...prev, key]));
 
     const sessionId = await getOrCreateSessionId();
     const today = localDateString(new Date());
@@ -253,15 +269,21 @@ export default function HomeDashboard() {
           .eq("session_id", sessionId)
           .eq("medication_id", medId)
           .eq("taken_date", today)
+          .eq("dose_time", doseTime || "")
       : await supabase
           .from("medication_logs")
           .upsert(
-            { session_id: sessionId, medication_id: medId, taken_date: today },
-            { onConflict: "session_id,medication_id,taken_date" }
+            {
+              session_id: sessionId,
+              medication_id: medId,
+              taken_date: today,
+              dose_time: doseTime || "",
+            },
+            { onConflict: "session_id,medication_id,taken_date,dose_time" }
           );
 
     if (result.error) {
-      setTakenToday((prev) => (wasTaken ? [...prev, medId] : prev.filter((x) => x !== medId)));
+      setTakenToday((prev) => (wasTaken ? [...prev, key] : prev.filter((x) => x !== key)));
     }
   }
 
@@ -430,16 +452,25 @@ export default function HomeDashboard() {
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
   const todayStr = localDateString(now);
 
+  // sortKey: untimed items first (negative), then timed items by minutes of the day,
+  // then the evening Care Circle row last.
   const timeline = [];
   activeMeds.forEach(function (m) {
-    timeline.push({
-      key: "med-" + m.id,
-      kind: "med",
-      med: m,
-      done: takenToday.includes(String(m.id)),
-      time: "",
-      label: m.name,
-      sub: [m.dosage, m.frequency].filter(Boolean).join(" · "),
+    const times = (m.reminder_times || []).filter(Boolean).slice().sort();
+    const slots = times.length > 0 ? times : [""];
+    slots.forEach(function (t) {
+      const mins = timeToMinutes(t);
+      timeline.push({
+        key: "med-" + m.id + "-" + t,
+        kind: "med",
+        med: m,
+        doseTime: t,
+        done: takenToday.includes(doseKey(m.id, t)),
+        time: t ? formatTime(t) : "",
+        sortKey: mins === null ? -3 : mins,
+        label: m.name,
+        sub: [m.dosage, m.frequency].filter(Boolean).join(" · "),
+      });
     });
   });
   timeline.push({
@@ -448,18 +479,19 @@ export default function HomeDashboard() {
     href: "/symptoms",
     done: checkedInToday,
     time: "",
+    sortKey: -2,
     label: "Daily symptom check-in",
     sub: checkedInToday ? "Logged today" : "Takes about a minute",
   });
   todayAppts.forEach(function (a) {
-    const parts = String(a.appt_time || "").split(":");
-    const mins = parts.length > 1 ? parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10) : null;
+    const mins = timeToMinutes(a.appt_time);
     timeline.push({
       key: "appt-" + a.id,
       kind: "link",
       href: "/appointments",
-      done: mins !== null && !isNaN(mins) && mins < nowMinutes,
+      done: mins !== null && mins < nowMinutes,
       time: formatTime(a.appt_time),
+      sortKey: mins === null ? -1 : mins,
       label: a.title,
       sub: a.location || "",
     });
@@ -475,10 +507,14 @@ export default function HomeDashboard() {
       href: "/care-circle?view=updates",
       done: !!updatedToday,
       time: "Evening",
+      sortKey: 5000,
       label: "Update your Care Circle",
       sub: updatedToday ? "Sent today" : "Share how today went",
     });
   }
+  timeline.sort(function (x, y) {
+    return x.sortKey - y.sortKey;
+  });
 
   const timelineMode = activeMeds.length > 0 || todayAppts.length > 0;
   const timelineDone = timeline.filter((t) => t.done).length;
@@ -680,7 +716,7 @@ export default function HomeDashboard() {
                             style={styles.tlRow}
                             aria-pressed={item.done}
                             onClick={function () {
-                              toggleMed(item.med);
+                              toggleMed(item.med, item.doseTime);
                             }}
                           >
                             {inner}
