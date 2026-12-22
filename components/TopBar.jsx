@@ -24,7 +24,7 @@ export default function TopBar() {
           <img
             src="/logo-pin.png"
             alt=""
-            height={40}
+            height={32}
             style={styles.mark}
           />
           <span style={styles.title}>
@@ -72,7 +72,7 @@ const styles = {
     flexShrink: 0,
     // Fix the height and let the width follow the picture's own proportions,
     // so the pin is never squashed or stretched.
-    height: "40px",
+    height: "32px",
     width: "auto",
   },
   title: {
