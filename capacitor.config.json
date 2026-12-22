@@ -1,0 +1,9 @@
+{
+  "appId": "co.hopeatlas.app",
+  "appName": "Hope Atlas",
+  "webDir": "capacitor-www",
+  "server": {
+    "url": "https://hopeatlas.co",
+    "allowNavigation": ["hopeatlas.co", "*.hopeatlas.co"]
+  }
+}

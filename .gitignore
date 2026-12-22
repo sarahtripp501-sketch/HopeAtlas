@@ -2,3 +2,16 @@ node_modules
 .env.local
 .next
 .DS_Store
+/Visual Studio Code.app/
+/*.pdf
+/Screenshot *.png
+/Cancer Navigation App (3).png
+/Home - blue and gold@1x.png
+/Illustration (decorative).svg
+/home-hopeatlas.png
+/home-landscape.png
+/hope-atlas-hero-landscape.svg
+/hope-atlas-mark.svg
+/logo-hopeatlas.png
+/logo-pin.png
+/ridges.svg
