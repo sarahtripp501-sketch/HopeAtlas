@@ -3,7 +3,7 @@
   "appName": "Hope Atlas",
   "webDir": "capacitor-www",
   "server": {
-    "url": "https://hopeatlas.co",
-    "allowNavigation": ["hopeatlas.co", "*.hopeatlas.co"]
+    "url": "https://app.hopeatlas.co",
+    "allowNavigation": ["app.hopeatlas.co", "hopeatlas.co", "*.hopeatlas.co"]
   }
 }
