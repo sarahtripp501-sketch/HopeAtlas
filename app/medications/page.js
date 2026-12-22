@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Plus, X, Pencil, Trash2, Pill, Clock } from "lucide-react";
 import { supabase, getOrCreateSessionId } from "../../lib/supabase";
+import { isNativeApp, syncReminders } from "../../lib/nativeReminders";
 import { theme, skyGradient, fonts } from "../../lib/theme";
 
 const STATUS_OPTIONS = ["Active", "Paused", "Discontinued"];
@@ -19,9 +20,11 @@ export default function MedicationsPage() {
   const [notes, setNotes] = useState("");
   const [reminderTimes, setReminderTimes] = useState([]);
   const [error, setError] = useState("");
+  const [inApp, setInApp] = useState(false);
 
   useEffect(() => {
     loadMedications();
+    setInApp(isNativeApp());
   }, []);
 
   async function loadMedications() {
@@ -112,6 +115,10 @@ export default function MedicationsPage() {
     setShowForm(false);
     setEditingId(null);
     await loadMedications();
+
+    // Put the reminder times on this phone. If this is the first reminder,
+    // this is also when the iPhone asks for notification permission.
+    await syncReminders(sessionId, { ask: reminderTimes.length > 0 });
   }
 
   async function handleDelete(id) {
@@ -127,6 +134,7 @@ export default function MedicationsPage() {
 
     if (error) return console.error(error);
     await loadMedications();
+    await syncReminders(sessionId);
   }
 
   const active = medications.filter((m) => m.status === "Active");
@@ -239,6 +247,13 @@ export default function MedicationsPage() {
                 <Clock size={14} style={{ marginRight: "6px" }} />
                 Add a reminder time
               </button>
+            )}
+            {inApp && reminderTimes.length > 0 && (
+              <p style={styles.reminderHint}>
+                You'll get a notification on this phone at these times. The text never
+                includes your medication name, so it stays private on your lock screen.
+                We'll ask for notification permission when you save.
+              </p>
             )}
 
             {error && (
@@ -455,6 +470,12 @@ const styles = {
     cursor: "pointer",
     flexShrink: 0,
     color: theme.navy,
+  },
+  reminderHint: {
+    fontSize: "12px",
+    color: theme.muted,
+    lineHeight: 1.6,
+    margin: "0 0 12px",
   },
   addTimeButton: {
     display: "flex",

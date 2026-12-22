@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, X, Pencil, Trash2, Calendar as CalendarIcon } from "lucide-react";
 import { supabase, getOrCreateSessionId } from "../../lib/supabase";
+import { syncReminders } from "../../lib/nativeReminders";
 import { theme, skyGradient, fonts } from "../../lib/theme";
 
 // appt_time is stored as a raw 24-hour string (e.g. "18:14") from an HTML
@@ -117,6 +118,10 @@ export default function AppointmentsPage() {
     setDate("");
     setTime("");
     await loadAppointments();
+
+    // Schedule the day-before and hour-before reminders on this phone. If
+    // this is the first one, the iPhone asks for permission here.
+    await syncReminders(sessionId, { ask: true });
     router.push("/");
   }
 
@@ -137,6 +142,7 @@ export default function AppointmentsPage() {
     }
 
     await loadAppointments();
+    await syncReminders(sessionId);
   }
 
   return (

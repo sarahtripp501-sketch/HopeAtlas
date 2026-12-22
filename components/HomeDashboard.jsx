@@ -12,6 +12,7 @@ import {
 import { getOrCreateSessionId, getProfile, getAccessToken, supabase } from "../lib/supabase";
 import { theme, skyGradient, fonts, card } from "../lib/theme";
 import QuickStart from "./QuickStart";
+import { syncReminders } from "../lib/nativeReminders";
 
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 const PROFILE_FIELDS = ["name", "diagnosis", "stage", "age", "insurance", "zip_code", "current_treatment"];
@@ -149,6 +150,10 @@ export default function HomeDashboard() {
       loadApplications(id);
       loadAskedQuestions(id);
       loadToday(id);
+
+      // Keep the phone's reminders in step with the saved medications and
+      // appointments. Does nothing on the website.
+      syncReminders(id);
     })();
   }, []);
 
