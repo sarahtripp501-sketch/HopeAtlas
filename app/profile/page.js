@@ -3,87 +3,69 @@
 import { useState, useEffect } from "react";
 import { User, Loader2 } from "lucide-react";
 import { getOrCreateSessionId, getProfile, saveProfile } from "../../lib/supabase";
-import { DIAGNOSIS_ALIASES } from "../../lib/diagnosisAliases";
+import { CANCER_TYPES, typeMatchesQuery } from "../../lib/cancerTypesList";
 import { theme, skyGradient, fonts } from "../../lib/theme";
 
-const FIELDS = [
-  { key: "name", label: "Name", placeholder: "e.g. Sarah" },
-  { key: "email", label: "Email", placeholder: "e.g. sarah@email.com" },
-  { key: "phone", label: "Phone Number", placeholder: "e.g. +13105551234" },
-  { key: "diagnosis", label: "Diagnosis", placeholder: "e.g. Breast cancer" },
-  { key: "stage", label: "Stage", placeholder: "e.g. Stage II" },
-  { key: "grade", label: "Grade", placeholder: "e.g. Grade 2" },
-  { key: "biomarkers", label: "Biomarkers", placeholder: "e.g. HER2-positive, ER-positive" },
-  { key: "genetic_variants", label: "Genetic Variants", placeholder: "e.g. BRCA1" },
-  { key: "age", label: "Age", placeholder: "e.g. 45" },
-  { key: "insurance", label: "Insurance", placeholder: "e.g. Private, Medicare, Medicaid, Uninsured" },
-  { key: "income", label: "Annual Income", placeholder: "e.g. Annual household income range" },
-  { key: "zip_code", label: "ZIP Code", placeholder: "e.g. 90210" },
-  { key: "current_treatment", label: "Current Treatment", placeholder: "e.g. Chemotherapy" },
-  { key: "past_treatment", label: "Past Treatment", placeholder: "e.g. Surgery, radiation" },
+// Every field the form can save, with how it should behave on a phone.
+const FIELDS = {
+  name: { label: "Name", placeholder: "e.g. Sarah", autoComplete: "name" },
+  age: { label: "Age", placeholder: "e.g. 45", inputMode: "numeric" },
+  diagnosis: { label: "Diagnosis" },
+  stage: { label: "Stage", placeholder: "e.g. Stage II" },
+  grade: { label: "Grade", placeholder: "e.g. Grade 2" },
+  biomarkers: { label: "Biomarkers", placeholder: "e.g. HER2-positive, ER-positive" },
+  genetic_variants: { label: "Genetic Variants", placeholder: "e.g. BRCA1" },
+  current_treatment: { label: "Current Treatment" },
+  past_treatment: { label: "Past Treatment" },
+  zip_code: {
+    label: "ZIP Code",
+    placeholder: "e.g. 90210",
+    inputMode: "numeric",
+    autoComplete: "postal-code",
+  },
+  insurance: {
+    label: "Insurance",
+    placeholder: "e.g. Private, Medicare, Medicaid, Uninsured",
+  },
+  income: { label: "Annual Income", placeholder: "e.g. Annual household income range" },
+  email: {
+    label: "Email",
+    placeholder: "e.g. sarah@email.com",
+    type: "email",
+    inputMode: "email",
+    autoComplete: "email",
+  },
+  phone: {
+    label: "Phone Number",
+    placeholder: "e.g. +13105551234",
+    type: "tel",
+    inputMode: "tel",
+    autoComplete: "tel",
+  },
+};
+
+// The form is grouped so a first-time visitor isn't faced with a wall of
+// fields, and so contact details sit next to the reason we ask for them.
+const SECTIONS = [
+  { title: "About you", keys: ["name", "age"] },
+  {
+    title: "Your diagnosis",
+    keys: ["diagnosis", "stage", "grade", "biomarkers", "genetic_variants"],
+  },
+  { title: "Treatment", keys: ["current_treatment", "past_treatment"] },
+  {
+    title: "Location and costs (optional)",
+    note: "Used to find nearby trials and the grants and assistance you may qualify for.",
+    keys: ["zip_code", "insurance", "income"],
+  },
+  {
+    title: "Reminders and contact (optional)",
+    note: "Only needed if you want reminders or updates by email or text. You can skip this.",
+    keys: ["email", "phone"],
+  },
 ];
 
-// Based on the NCI's list of cancer types. Not exhaustive of every rare subtype,
-// which is why "Other" always stays available as a free-text fallback below.
-const CANCER_TYPES = [
-  "Adrenal cortical carcinoma",
-  "Anal cancer",
-  "Appendix cancer",
-  "Bile duct cancer (cholangiocarcinoma)",
-  "Bladder cancer",
-  "Bone cancer",
-  "Brain tumor - Glioblastoma",
-  "Brain tumor - Meningioma",
-  "Brain tumor - Medulloblastoma",
-  "Breast cancer",
-  "Carcinoma of unknown primary",
-  "Cervical cancer",
-  "Chordoma",
-  "Colorectal cancer",
-  "Endometrial (uterine) cancer",
-  "Esophageal cancer",
-  "Ewing sarcoma",
-  "Gallbladder cancer",
-  "Gastric (stomach) cancer",
-  "Gastrointestinal stromal tumor (GIST)",
-  "Head and neck cancer",
-  "Kidney (renal cell) cancer",
-  "Laryngeal cancer",
-  "Leukemia - Acute lymphoblastic (ALL)",
-  "Leukemia - Acute myeloid (AML)",
-  "Leukemia - Chronic lymphocytic (CLL)",
-  "Leukemia - Chronic myeloid (CML)",
-  "Liver cancer",
-  "Lung cancer - Non-small cell",
-  "Lung cancer - Small cell",
-  "Lymphoma - Hodgkin",
-  "Lymphoma - Non-Hodgkin",
-  "Melanoma",
-  "Mesothelioma",
-  "Multiple myeloma",
-  "Myelodysplastic syndrome (MDS)",
-  "Myeloproliferative neoplasm",
-  "Neuroblastoma",
-  "Neuroendocrine tumor",
-  "Oral cancer",
-  "Ovarian cancer",
-  "Pancreatic cancer",
-  "Penile cancer",
-  "Prostate cancer",
-  "Retinoblastoma",
-  "Rhabdomyosarcoma",
-  "Sarcoma - Osteosarcoma",
-  "Sarcoma - Soft tissue",
-  "Skin cancer - Basal cell carcinoma",
-  "Skin cancer - Squamous cell carcinoma",
-  "Testicular cancer",
-  "Thymoma",
-  "Thyroid cancer",
-  "Uterine sarcoma",
-  "Vaginal cancer",
-  "Vulvar cancer",
-  "Wilms tumor (nephroblastoma)",
-].sort();
+const ALL_KEYS = Object.keys(FIELDS);
 
 function DiagnosisField({ value, onChange }) {
   const [query, setQuery] = useState(value || "");
@@ -95,21 +77,7 @@ function DiagnosisField({ value, onChange }) {
     setCustomMode(!!value && !CANCER_TYPES.includes(value));
   }, [value]);
 
-  const q = query.trim().toLowerCase();
-
-  function typeMatchesQuery(typeName) {
-    if (!q) return true;
-    if (typeName.toLowerCase().includes(q)) return true;
-
-    for (const alias in DIAGNOSIS_ALIASES) {
-      if (!(alias.includes(q) || q.includes(alias))) continue;
-      const replacements = DIAGNOSIS_ALIASES[alias];
-      if (replacements.some((r) => typeName.toLowerCase().includes(r))) return true;
-    }
-    return false;
-  }
-
-  const filtered = CANCER_TYPES.filter(typeMatchesQuery);
+  const filtered = CANCER_TYPES.filter((t) => typeMatchesQuery(t, query));
 
   function selectType(type) {
     if (type === "__other__") {
@@ -215,8 +183,8 @@ export default function ProfilePage() {
     setStatus({ state: "loading", message: "" });
     try {
       const toSave = {};
-      FIELDS.forEach(function (f) {
-        toSave[f.key] = form[f.key] || "";
+      ALL_KEYS.forEach(function (key) {
+        toSave[key] = form[key] || "";
       });
       await saveProfile(sessionId, toSave);
       setStatus({ state: "success", message: "Profile saved." });
@@ -225,11 +193,78 @@ export default function ProfilePage() {
     }
   }
 
+  function renderField(key) {
+    const f = FIELDS[key];
+
+    if (key === "diagnosis") {
+      return (
+        <label key={key} style={styles.label}>
+          {f.label}
+          <DiagnosisField value={form.diagnosis || ""} onChange={(v) => setField("diagnosis", v)} />
+        </label>
+      );
+    }
+
+    if (key === "current_treatment" || key === "past_treatment") {
+      const val = form[key] || "";
+      return (
+        <label key={key} style={styles.label}>
+          {f.label}
+          <div style={styles.readonlySummary}>
+            {val ? val : <span style={styles.readonlyEmpty}>Nothing added yet</span>}
+          </div>
+          <a href="/treatments" style={styles.manageLink}>
+            Manage in Treatments →
+          </a>
+        </label>
+      );
+    }
+
+    return (
+      <div key={key}>
+        <label style={styles.label}>
+          {f.label}
+          <input
+            type={f.type || "text"}
+            inputMode={f.inputMode}
+            autoComplete={f.autoComplete}
+            autoCapitalize={f.type === "email" ? "none" : undefined}
+            value={form[key] || ""}
+            onChange={function (e) {
+              setField(key, e.target.value);
+            }}
+            placeholder={f.placeholder}
+            style={styles.input}
+          />
+        </label>
+
+        {/* The text-message terms sit right under the phone field, where the
+            number is collected, so they are always visible. */}
+        {key === "phone" && (
+          <p style={styles.consentText}>
+            By adding your number, you agree that HopeAtlas may send you text messages,
+            such as appointment reminders, Care Circle alerts and account updates, once you
+            turn on text notifications in Alerts. Message frequency varies. Message and data
+            rates may apply. Reply STOP to cancel or HELP for help. See our{" "}
+            <a href="/privacy-policy" style={styles.consentLink}>
+              Privacy Policy
+            </a>{" "}
+            and{" "}
+            <a href="/terms" style={styles.consentLink}>
+              Terms
+            </a>
+            .
+          </p>
+        )}
+      </div>
+    );
+  }
+
   if (loading) {
     return (
       <div style={styles.page}>
         <div style={styles.loadingWrap}>
-                   <Loader2 size={22} className="spin" style={{ color: theme.navy }} />
+          <Loader2 size={22} className="spin" style={{ color: theme.navy }} />
         </div>
       </div>
     );
@@ -246,53 +281,22 @@ export default function ProfilePage() {
             <span style={styles.eyebrow}>Your details</span>
             <h1 style={styles.title}>My Profile</h1>
             <p style={styles.sub}>
-              This information stays on this device for now and is never shown publicly. It'll be
-              used later to match you with relevant grants, trials, and support automatically.
+              Everything here is optional. Your details are saved securely to your private
+              HopeAtlas account and are never shown publicly. We use them to match you with
+              trials, grants and support. To do that, details such as your diagnosis, stage
+              and age are sent to our AI service.
             </p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} style={styles.form}>
-          {FIELDS.map(function (f) {
-            if (f.key === "diagnosis") {
-              return (
-                <label key={f.key} style={styles.label}>
-                  {f.label}
-                  <DiagnosisField
-                    value={form.diagnosis || ""}
-                    onChange={(v) => setField("diagnosis", v)}
-                  />
-                </label>
-              );
-            }
-
-            if (f.key === "current_treatment" || f.key === "past_treatment") {
-              const val = form[f.key] || "";
-              return (
-                <label key={f.key} style={styles.label}>
-                  {f.label}
-                  <div style={styles.readonlySummary}>
-                    {val ? val : <span style={styles.readonlyEmpty}>Nothing added yet</span>}
-                  </div>
-                  <a href="/treatments" style={styles.manageLink}>
-                    Manage in Treatments →
-                  </a>
-                </label>
-              );
-            }
-
+          {SECTIONS.map(function (section, i) {
             return (
-              <label key={f.key} style={styles.label}>
-                {f.label}
-                <input
-                  value={form[f.key] || ""}
-                  onChange={function (e) {
-                    setField(f.key, e.target.value);
-                  }}
-                  placeholder={f.placeholder}
-                  style={styles.input}
-                />
-              </label>
+              <div key={section.title} style={i === 0 ? styles.section : styles.sectionDivided}>
+                <h2 style={styles.sectionTitle}>{section.title}</h2>
+                {section.note && <p style={styles.sectionNote}>{section.note}</p>}
+                <div style={styles.fieldStack}>{section.keys.map(renderField)}</div>
+              </div>
             );
           })}
 
@@ -376,6 +380,30 @@ const styles = {
     borderRadius: "20px",
     padding: "18px",
   },
+  section: {},
+  sectionDivided: {
+    borderTop: `1px solid ${theme.track}`,
+    paddingTop: "18px",
+  },
+  sectionTitle: {
+    fontFamily: fonts.heading,
+    fontWeight: 600,
+    fontSize: "18px",
+    margin: "0 0 4px",
+    color: theme.navy,
+  },
+  sectionNote: {
+    fontSize: "13px",
+    color: theme.muted,
+    lineHeight: 1.5,
+    margin: "0 0 12px",
+  },
+  fieldStack: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "16px",
+    marginTop: "12px",
+  },
   label: {
     display: "flex",
     flexDirection: "column",
@@ -396,6 +424,17 @@ const styles = {
     color: theme.navy,
     width: "100%",
     boxSizing: "border-box",
+  },
+  consentText: {
+    fontSize: "12px",
+    color: theme.muted,
+    lineHeight: 1.6,
+    margin: "8px 0 0",
+  },
+  consentLink: {
+    color: theme.slate,
+    fontWeight: 600,
+    textDecoration: "underline",
   },
   readonlySummary: {
     padding: "11px 12px",

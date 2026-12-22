@@ -7,11 +7,11 @@ import {
   Check,
   FileText,
   Loader2,
-  X,
   ChevronRight,
 } from "lucide-react";
 import { getOrCreateSessionId, getProfile, getAccessToken, supabase } from "../lib/supabase";
 import { theme, skyGradient, fonts, card } from "../lib/theme";
+import QuickStart from "./QuickStart";
 
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 const PROFILE_FIELDS = ["name", "diagnosis", "stage", "age", "insurance", "zip_code", "current_treatment"];
@@ -111,20 +111,6 @@ function greetingWord() {
 
 export default function HomeDashboard() {
   const [profile, setProfile] = useState(null);
-  const [showWelcome, setShowWelcome] = useState(false);
-
-  useEffect(function () {
-    if (typeof window !== "undefined" && !localStorage.getItem("hopeatlas_welcome_dismissed")) {
-      setShowWelcome(true);
-    }
-  }, []);
-
-  function dismissWelcome() {
-    setShowWelcome(false);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("hopeatlas_welcome_dismissed", "true");
-    }
-  }
   const [loaded, setLoaded] = useState(false);
   const [matchState, setMatchState] = useState({
     status: "idle",
@@ -369,7 +355,6 @@ export default function HomeDashboard() {
 
   if (!loaded) return null;
 
-  const hasProfile = profile && (profile.diagnosis || profile.name);
   const questions = buildQuestions(profile).filter((q) => !askedQuestions.includes(q));
   const pct = profilePercent(profile);
   const circumference = 138.2;
@@ -384,6 +369,11 @@ export default function HomeDashboard() {
     careCircle.memberCount > 0,
   ].filter(Boolean).length;
   const stepsTotal = 4;
+
+  // Ask for the full profile only after they have had a first win (an
+  // appointment, a medication, an application or a Care Circle member), or
+  // if they have already started a profile on their own.
+  const showProfileCard = pct < 100 && (stepsDone > 0 || !!(profile && profile.name));
 
   const apptTime = nextAppointment ? formatTime(nextAppointment.appt_time) : "";
   const apptSub = nextAppointment
@@ -563,38 +553,8 @@ export default function HomeDashboard() {
 
   return (
     <main style={styles.page}>
-      {showWelcome && (
-        <div style={styles.welcomeOverlay}>
-          <div
-            style={styles.welcomeCard}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="welcome-title"
-          >
-            <button style={styles.welcomeClose} onClick={dismissWelcome} aria-label="Close">
-              <X size={18} />
-            </button>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-pin.png" alt="" width={48} height={60} style={styles.welcomeMark} />
-            <h2 id="welcome-title" style={styles.welcomeHeading}>Welcome to HopeAtlas</h2>
-            <p style={styles.welcomeText}>
-              We built this to help you navigate a cancer diagnosis with a little more clarity
-              and a little less alone. Start by creating your profile — it only takes a
-              minute — so we can find clinical trials, financial assistance, and support
-              tailored to your situation. Or jump straight into Resources to see what's out
-              there right now.
-            </p>
-            <div style={styles.welcomeButtonRow}>
-              <a href="/profile" style={styles.welcomePrimaryButton} onClick={dismissWelcome}>
-                Create my profile
-              </a>
-              <a href="/resources" style={styles.welcomeSecondaryButton} onClick={dismissWelcome}>
-                Explore resources
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Three quick questions for first-time visitors */}
+      <QuickStart />
 
       <div style={styles.wrap}>
         {/* Greeting */}
@@ -614,7 +574,7 @@ export default function HomeDashboard() {
         </div>
 
         {/* Finish-your-profile card */}
-        {pct < 100 && (
+        {showProfileCard && (
           <a href="/profile" style={{ ...card, marginBottom: "14px" }}>
             <div style={styles.ringWrap}>
               <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
@@ -635,10 +595,10 @@ export default function HomeDashboard() {
             </div>
             <div style={{ flex: 1 }}>
               <div style={styles.cardTitle}>
-                {hasProfile ? "Let's finish your profile" : "Set up your profile"}
+                Get better matches
               </div>
               <div style={styles.cardSub}>
-                Add your details to get better trial and support matches.
+                Add your stage, location and insurance so trials and support fit you better.
               </div>
             </div>
             <ChevronRight size={20} color={theme.navy} />
@@ -1272,83 +1232,5 @@ const styles = {
     marginLeft: "-18px",
     color: theme.muted,
     fontStyle: "italic",
-  },
-
-  welcomeOverlay: {
-    position: "fixed",
-    inset: 0,
-    background: "rgba(28,43,72,0.55)",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: 100,
-    padding: "20px",
-  },
-  welcomeCard: {
-    position: "relative",
-    background: "#FFFFFF",
-    border: `1.5px solid ${theme.navy}`,
-    borderRadius: "20px",
-    padding: "28px 24px 24px",
-    width: "100%",
-    maxWidth: "380px",
-    textAlign: "center",
-  },
-  welcomeClose: {
-    position: "absolute",
-    top: "6px",
-    right: "6px",
-    width: "44px",
-    height: "44px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    background: "none",
-    border: "none",
-    cursor: "pointer",
-    color: theme.muted,
-  },
-  welcomeMark: {
-    display: "block",
-    margin: "0 auto 12px",
-  },
-  welcomeHeading: {
-    fontFamily: fonts.heading,
-    fontWeight: 600,
-    fontSize: "24px",
-    color: theme.navy,
-    margin: "0 0 12px",
-  },
-  welcomeText: {
-    fontSize: "14px",
-    color: theme.muted,
-    lineHeight: 1.6,
-    margin: "0 0 22px",
-  },
-  welcomeButtonRow: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "10px",
-  },
-  welcomePrimaryButton: {
-    display: "block",
-    padding: "13px",
-    borderRadius: "12px",
-    background: theme.navy,
-    color: "#FFFFFF",
-    fontWeight: 600,
-    fontSize: "14px",
-    textDecoration: "none",
-  },
-  welcomeSecondaryButton: {
-    display: "block",
-    padding: "13px",
-    borderRadius: "12px",
-    background: "transparent",
-    border: `1.5px solid ${theme.navy}`,
-    color: theme.navy,
-    fontWeight: 600,
-    fontSize: "14px",
-    textDecoration: "none",
   },
 };
