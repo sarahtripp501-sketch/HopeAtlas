@@ -2,6 +2,7 @@
 import { usePathname } from "next/navigation";
 import { User } from "lucide-react";
 import { theme, fonts } from "../lib/theme";
+import NotificationRouter from "./NotificationRouter";
 
 export default function TopBar() {
   const pathname = usePathname();
@@ -15,13 +16,14 @@ export default function TopBar() {
 
   return (
     <div style={styles.bar}>
+      {/* Sends people to the right screen when they tap a phone reminder */}
+      <NotificationRouter />
       <div style={styles.inner}>
         <a href="/" style={styles.left} aria-label="HopeAtlas home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logo-pin.png"
             alt=""
-            width={32}
             height={40}
             style={styles.mark}
           />
@@ -68,6 +70,10 @@ const styles = {
   mark: {
     display: "block",
     flexShrink: 0,
+    // Fix the height and let the width follow the picture's own proportions,
+    // so the pin is never squashed or stretched.
+    height: "40px",
+    width: "auto",
   },
   title: {
     fontFamily: fonts.heading,

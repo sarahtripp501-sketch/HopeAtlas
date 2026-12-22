@@ -232,7 +232,7 @@ export default function QuickStart() {
 
         {step === 0 && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src="/logo-pin.png" alt="" width={44} height={55} style={styles.mark} />
+          <img src="/logo-pin.png" alt="" height={55} style={styles.mark} />
         )}
 
         <div style={styles.eyebrow}>Step {step + 1} of 3</div>
@@ -400,7 +400,7 @@ const styles = {
   iconSpacer: { width: "44px", height: "44px", display: "block" },
   dots: { display: "flex", gap: "8px", alignItems: "center" },
   dot: { width: "28px", height: "6px", borderRadius: "3px", display: "block" },
-  mark: { display: "block", margin: "4px auto 12px" },
+  mark: { display: "block", margin: "4px auto 12px", height: "55px", width: "auto" },
   eyebrow: {
     fontSize: "12px",
     fontWeight: 600,
