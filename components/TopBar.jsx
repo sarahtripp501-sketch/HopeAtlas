@@ -45,6 +45,10 @@ const styles = {
     zIndex: 20,
     background: "#FFFFFF",
     borderBottom: `1.5px solid ${theme.navy}`,
+    // On iPhones the status bar (clock, notch) draws over the page because
+    // the viewport uses viewportFit: "cover". This keeps the header below it.
+    // It's 0 on desktop and in a normal browser, so nothing changes there.
+    paddingTop: "env(safe-area-inset-top)",
   },
   inner: {
     display: "flex",
