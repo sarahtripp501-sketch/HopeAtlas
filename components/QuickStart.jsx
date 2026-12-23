@@ -400,7 +400,15 @@ const styles = {
   iconSpacer: { width: "44px", height: "44px", display: "block" },
   dots: { display: "flex", gap: "8px", alignItems: "center" },
   dot: { width: "28px", height: "6px", borderRadius: "3px", display: "block" },
-  mark: { display: "block", margin: "4px auto 12px", height: "55px", width: "auto" },
+  mark: {
+    display: "block",
+    margin: "4px auto 12px",
+    height: "55px",
+    width: "auto",
+    // The logo file has a white background. Multiplying it with the page colour
+    // makes the white disappear, so the pin sits cleanly on the gradient.
+    mixBlendMode: "multiply",
+  },
   eyebrow: {
     fontSize: "12px",
     fontWeight: 600,

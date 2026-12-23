@@ -278,6 +278,10 @@ export default function SymptomsPage() {
 
   return (
     <div style={styles.page}>
+      <style>{`
+        .ha-field::-webkit-date-and-time-value { text-align: left; min-height: 20px; }
+        .ha-field::-webkit-datetime-edit { padding: 0; }
+      `}</style>
       <div style={styles.wrap}>
         <div style={styles.header}>
           <div>
@@ -305,6 +309,7 @@ export default function SymptomsPage() {
 
               <label style={styles.fieldLabel}>Date</label>
               <input
+                className="ha-field"
                 style={styles.input}
                 type="date"
                 value={logDate}
@@ -564,7 +569,8 @@ const styles = {
     appearance: "none",
     textAlign: "left",
     minHeight: "44px",
-    padding: "10px 12px",
+    padding: "12px 12px",
+    lineHeight: "20px",
     marginBottom: "6px",
     borderRadius: "12px",
     border: `1px solid ${theme.mountain}`,

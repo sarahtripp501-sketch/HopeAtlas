@@ -7,6 +7,14 @@ import { supabase, getOrCreateSessionId } from "../../lib/supabase";
 import { syncReminders } from "../../lib/nativeReminders";
 import { theme, skyGradient, fonts } from "../../lib/theme";
 
+// Today's date as YYYY-MM-DD in the phone's own time zone. (toISOString uses
+// UTC, which gives tomorrow's date for people in the evening on the West Coast.)
+function localDateString(d) {
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return d.getFullYear() + "-" + mm + "-" + dd;
+}
+
 // appt_time is stored as a raw 24-hour string (e.g. "18:14") from an HTML
 // time input — this converts it to normal 12-hour AM/PM format for display.
 function formatTime12hr(timeStr) {
@@ -61,7 +69,7 @@ export default function AppointmentsPage() {
   function openNewForm() {
     setEditingId(null);
     setTitle("");
-    setDate("");
+    setDate(localDateString(new Date()));
     setTime("");
     setError("");
     setShowForm(true);
@@ -147,6 +155,10 @@ export default function AppointmentsPage() {
 
   return (
     <div style={styles.page}>
+      <style>{`
+        .ha-field::-webkit-date-and-time-value { text-align: left; min-height: 20px; }
+        .ha-field::-webkit-datetime-edit { padding: 0; }
+      `}</style>
       <div style={styles.header}>
         <h1 style={styles.heading}>Appointment Organizer</h1>
         <button style={styles.addButton} onClick={openNewForm} aria-label="Add appointment">
@@ -176,19 +188,27 @@ export default function AppointmentsPage() {
               style={styles.input}
               placeholder="e.g. Oncology follow-up"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                setError("");
+              }}
             />
             <label htmlFor="appt-date" style={styles.label}>Date</label>
             <input
               id="appt-date"
+              className="ha-field"
               style={styles.input}
               type="date"
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={(e) => {
+                setDate(e.target.value);
+                setError("");
+              }}
             />
             <label htmlFor="appt-time" style={styles.label}>Time (optional)</label>
             <input
               id="appt-time"
+              className="ha-field"
               style={styles.input}
               type="time"
               value={time}
@@ -428,8 +448,9 @@ const styles = {
     display: "block",
     width: "100%",
     minWidth: 0,
-    height: "48px",
-    padding: "0 12px",
+    minHeight: "48px",
+    padding: "13px 12px",
+    lineHeight: "20px",
     marginBottom: "12px",
     borderRadius: "10px",
     border: `1px solid ${theme.mountain}`,
