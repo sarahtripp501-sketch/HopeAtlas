@@ -42,6 +42,97 @@ const ALL_TABLES = [
   "suggested_orgs",
 ];
 
+// Tables that are internal bookkeeping, so they stay out of the readable copy
+// (they are still in the backup file).
+const HIDE_IN_READABLE = ["match_cache", "seen_alerts", "preferences", "connected_account_interest"];
+
+const TABLE_TITLES = {
+  profiles: "Profile",
+  appointments: "Appointments",
+  diagnosis_events: "Diagnosis history",
+  treatments: "Treatments",
+  biomarkers: "Biomarkers",
+  biomarker_tests: "Biomarker tests",
+  documents: "Documents",
+  timeline_events: "Timeline",
+  saved_trials: "Saved clinical trials",
+  trial_applications: "Trial applications",
+  saved_grants: "Saved financial assistance",
+  grant_applications: "Financial assistance applications",
+  care_circle_members: "Care Circle members",
+  care_tasks: "Care tasks",
+  care_updates: "Care Circle updates",
+  support_wall_messages: "Support messages",
+  care_notes: "Care notes",
+  saved_orgs: "Saved organizations",
+  custom_orgs: "Organizations you added",
+  feedback_submissions: "Feedback you sent",
+  resource_reports: "Issue reports you sent",
+  ai_conversations: "AI Navigator conversations",
+  medications: "Medications",
+  symptom_logs: "Symptom log",
+  applications: "Applications",
+  suggested_orgs: "Organizations you suggested",
+};
+
+// Fields that mean nothing to a person reading the file.
+const HIDE_FIELDS = ["id", "session_id", "user_id", "created_at", "updated_at"];
+
+function prettyKey(key) {
+  const words = key.replace(/_/g, " ").trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+function prettyValue(value) {
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (Array.isArray(value)) return value.map(prettyValue).join(", ");
+  if (value && typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
+// Turns the exported rows into a plain-text document a person can read.
+function buildReadableText(result) {
+  const lines = [];
+  lines.push("My HopeAtlas data");
+  lines.push("Exported " + new Date().toLocaleString());
+  lines.push("");
+  lines.push("This is a readable copy of the information saved to your HopeAtlas session.");
+  lines.push("The .json file that came with it holds the same information in a technical format.");
+
+  for (const table of ALL_TABLES) {
+    if (HIDE_IN_READABLE.includes(table)) continue;
+    const rows = result[table] || [];
+    if (rows.length === 0) continue;
+
+    lines.push("");
+    lines.push("==============================");
+    lines.push((TABLE_TITLES[table] || prettyKey(table)).toUpperCase() + " (" + rows.length + ")");
+    lines.push("==============================");
+
+    rows.forEach(function (row, i) {
+      if (i > 0) lines.push("------------------------------");
+      Object.keys(row).forEach(function (key) {
+        const value = row[key];
+        if (HIDE_FIELDS.includes(key)) return;
+        if (value === null || value === undefined || value === "") return;
+        if (Array.isArray(value) && value.length === 0) return;
+        lines.push(prettyKey(key) + ": " + prettyValue(value));
+      });
+    });
+  }
+
+  return lines.join("\n") + "\n";
+}
+
+function downloadFile(file) {
+  const url = URL.createObjectURL(file);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = file.name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export default function PrivacyPage() {
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -62,32 +153,30 @@ export default function PrivacyPage() {
       }
     }
 
-    const json = JSON.stringify(result, null, 2);
-    const blob = new Blob([json], { type: "application/json" });
+    const readable = new File([buildReadableText(result)], "My HopeAtlas data.txt", {
+      type: "text/plain",
+    });
+    const backup = new File([JSON.stringify(result, null, 2)], "HopeAtlas data backup.json", {
+      type: "application/json",
+    });
+    const files = [readable, backup];
 
     // Inside the iPhone app a normal download link does nothing, so open the
     // share sheet instead (Save to Files, AirDrop, Mail...). On the website
-    // we fall back to a regular download.
+    // we fall back to regular downloads.
     let shared = false;
     try {
-      const file = new File([blob], "my-data-export.json", { type: "application/json" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: "My HopeAtlas data" });
+      if (navigator.canShare && navigator.canShare({ files })) {
+        await navigator.share({ files, title: "My HopeAtlas data" });
         shared = true;
       }
     } catch (err) {
-      // The person closed the share sheet, or sharing isn't available.
-      // A cancelled share counts as handled so we don't start a download.
+      // A cancelled share sheet counts as handled so we don't start downloads.
       if (err && err.name === "AbortError") shared = true;
     }
 
     if (!shared) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "my-data-export.json";
-      a.click();
-      URL.revokeObjectURL(url);
+      files.forEach(downloadFile);
     }
 
     // Track when this last happened, so a gentle periodic reminder can be
@@ -146,9 +235,9 @@ export default function PrivacyPage() {
         <div style={styles.sectionLabel}>Export my data</div>
         <div style={styles.card}>
           <p style={styles.cardText}>
-            Download everything tied to your session as a single file. Since there's no login,
-            this is the only real backup if you ever lose access to this app, browser or device — worth
-            doing every so often.
+            Get a readable copy of everything tied to your session, plus a backup file in a technical
+            format. Since there's no login, this is the only real backup if you ever lose access to
+            this app, browser or device — worth doing every so often.
           </p>
           <button style={styles.exportButton} onClick={handleExport} disabled={exporting}>
             <Download size={15} style={{ marginRight: "8px" }} />
