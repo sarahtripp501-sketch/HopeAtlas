@@ -6,7 +6,7 @@ export default function PrivacyPolicyPage() {
   return (
     <div style={styles.page}>
       <h1 style={styles.heading}>Privacy Policy</h1>
-      <p style={styles.updated}>Last updated: August 4, 2026</p>
+      <p style={styles.updated}>Last updated: December 23, 2026</p>
 
       <p style={styles.text}>
         Hope Atlas ("we," "our," or "the app") helps people navigate a cancer diagnosis by
@@ -19,11 +19,13 @@ export default function PrivacyPolicyPage() {
         <h2 style={styles.subheading}>1. Information we collect</h2>
         <p style={styles.text}>
           Hope Atlas does not require an account or login. Instead, each person is identified
-          by a private, anonymous session generated and stored on their own device. Depending on
-          how you use the app, this session may be associated with:
+          by a private, anonymous session generated and stored on their own device (inside the
+          iPhone app, or in your browser on the website). Depending on how you use the app,
+          this session may be associated with:
         </p>
         <ul style={styles.list}>
           <li style={styles.listItem}>Profile details you enter (name, email, phone number, diagnosis, stage, grade, biomarkers, genetic variants, age, insurance, income, ZIP code, current and past treatment)</li>
+          <li style={styles.listItem}>Whether you told us you are a patient, a caregiver, or just exploring</li>
           <li style={styles.listItem}>Appointments, medications, and diagnosis history you add</li>
           <li style={styles.listItem}>Documents you upload (such as pathology reports, scans, or lab results). AI-generated plain-language explanations are only created if you choose to opt in at the time of upload — they are not generated automatically</li>
           <li style={styles.listItem}>Care Circle members you invite and the permissions you assign them</li>
@@ -45,7 +47,8 @@ export default function PrivacyPolicyPage() {
         <p style={styles.text}>
           Some features send relevant information to Anthropic's Claude API to generate
           personalized content (such as document explanations, trial matching, and AI-assisted
-          answers to your questions). This information is processed to generate a response and
+          answers to your questions). This can include your diagnosis, stage, age and location,
+          and the questions you type. This information is processed to generate a response and
           is not used by us to train AI models.
         </p>
         <p style={styles.text}>
@@ -72,6 +75,12 @@ export default function PrivacyPolicyPage() {
           notifications described here. Text messaging originator opt-in data and consent are
           not shared with any third parties or affiliates for marketing or promotional purposes.
         </p>
+        <p style={styles.text}>
+          In the iPhone app, medication and appointment reminders are scheduled as notifications
+          on your phone itself. They are created on your device, not sent from our servers, and
+          their text never includes medication names or appointment details. You can turn them
+          off anytime in your iPhone's Settings.
+        </p>
       </div>
 
       <div style={styles.section}>
@@ -93,9 +102,11 @@ export default function PrivacyPolicyPage() {
           storage is completely secure, and we cannot guarantee absolute security.
         </p>
         <p style={styles.text}>
-          Because there is no login system, your data is tied to your device's browser session,
-          which is stored using your browser's local storage. If you clear your browser data,
-          switch devices or browsers, or reinstall the app, you may lose access to previously
+          Because there is no login system, your data is tied to a session stored on your
+          device. In the iPhone app this is kept inside the app, and on the website it is kept
+          in your browser. The app and the website each keep their own session, and so does
+          each browser, so information you add in one won't appear in another. If you delete
+          the app, clear your browser data or switch devices, you may lose access to previously
           entered information unless you've exported it.
         </p>
       </div>
@@ -105,7 +116,9 @@ export default function PrivacyPolicyPage() {
         <p style={styles.text}>
                    You can export a full copy of everything tied to your session at any time from
           More → Data & Privacy → Export my data. You can also permanently delete everything
-          tied to your session from the same page — this action cannot be undone.
+          tied to your session from the same page — this action cannot be undone. Deleting the
+          app from your phone does not delete the information stored on our servers, so use
+          the delete option on that page first if you want it removed.
         </p>
         <p style={styles.text}>
           You can turn email and text notifications on or off at any time from Alerts &

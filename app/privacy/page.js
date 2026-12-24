@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Download, Trash2 } from "lucide-react";
 import { supabase, getOrCreateSessionId } from "../../lib/supabase";
+import { syncReminders } from "../../lib/nativeReminders";
 import { theme, skyGradient, fonts } from "../../lib/theme";
 
 const ALL_TABLES = [
@@ -61,13 +62,33 @@ export default function PrivacyPage() {
       }
     }
 
-    const blob = new Blob([JSON.stringify(result, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "my-data-export.json";
-    a.click();
-    URL.revokeObjectURL(url);
+    const json = JSON.stringify(result, null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+
+    // Inside the iPhone app a normal download link does nothing, so open the
+    // share sheet instead (Save to Files, AirDrop, Mail...). On the website
+    // we fall back to a regular download.
+    let shared = false;
+    try {
+      const file = new File([blob], "my-data-export.json", { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "My HopeAtlas data" });
+        shared = true;
+      }
+    } catch (err) {
+      // The person closed the share sheet, or sharing isn't available.
+      // A cancelled share counts as handled so we don't start a download.
+      if (err && err.name === "AbortError") shared = true;
+    }
+
+    if (!shared) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "my-data-export.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
 
     // Track when this last happened, so a gentle periodic reminder can be
     // sent if it's been a long time — since there's no login, losing this
@@ -92,6 +113,10 @@ export default function PrivacyPage() {
       }
     }
 
+    // Clear the reminders scheduled on this phone. With no data left, the
+    // sync removes them all, so deleted medications can't keep buzzing.
+    await syncReminders(sessionId);
+
     // Sign out of the anonymous auth session too, so the next visit gets a
     // genuinely fresh identity instead of reusing the same (now-empty) one.
     await supabase.auth.signOut();
@@ -111,8 +136,9 @@ export default function PrivacyPage() {
           anything, and only what you've explicitly allowed for each person.
         </p>
         <p style={styles.text}>
-          If you use this app on a different device or browser, or clear your browser data, you'll
-          get a new session and won't see your previous information.
+          The app, the website and each browser keep separate sessions. If you use a different
+          device, browser or the website instead of the app, or you delete the app or clear your
+          browser data, you'll get a new session and won't see your previous information.
         </p>
       </div>
 
@@ -121,7 +147,7 @@ export default function PrivacyPage() {
         <div style={styles.card}>
           <p style={styles.cardText}>
             Download everything tied to your session as a single file. Since there's no login,
-            this is the only real backup if you ever lose access to this browser or device — worth
+            this is the only real backup if you ever lose access to this app, browser or device — worth
             doing every so often.
           </p>
           <button style={styles.exportButton} onClick={handleExport} disabled={exporting}>
