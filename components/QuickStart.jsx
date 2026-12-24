@@ -428,6 +428,21 @@ export default function QuickStart() {
           </p>
 
           {step === 0 && (
+            <p style={styles.consent}>
+              By continuing, you agree to our{" "}
+              <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" style={styles.consentLink}>
+                Privacy Policy
+              </a>{" "}
+              and{" "}
+              <a href="/terms" target="_blank" rel="noopener noreferrer" style={styles.consentLink}>
+                Terms
+              </a>
+              , and to your answers being saved to your private HopeAtlas session. Some details, like
+              your diagnosis, are sent to an AI service to match trials and answer your questions.
+            </p>
+          )}
+
+          {step === 0 && (
             <button
               type="button"
               style={{ ...styles.continueButton, opacity: role ? 1 : 0.5 }}
@@ -588,6 +603,14 @@ const styles = {
     lineHeight: 1.15,
   },
   footer: { marginTop: "auto", paddingTop: "24px" },
+  consent: {
+    fontSize: "13px",
+    color: theme.muted,
+    lineHeight: 1.55,
+    textAlign: "center",
+    margin: "0 0 14px",
+  },
+  consentLink: { color: theme.slate, fontWeight: 600, textDecoration: "underline" },
   continueButton: {
     display: "flex",
     alignItems: "center",

@@ -6,7 +6,7 @@ export default function PrivacyPolicyPage() {
   return (
     <div style={styles.page}>
       <h1 style={styles.heading}>Privacy Policy</h1>
-      <p style={styles.updated}>Last updated: December 23, 2026</p>
+      <p style={styles.updated}>Last updated: December 24, 2026</p>
 
       <p style={styles.text}>
         Hope Atlas ("we," "our," or "the app") helps people navigate a cancer diagnosis by
@@ -155,7 +155,60 @@ export default function PrivacyPolicyPage() {
       </div>
 
       <div style={styles.section}>
-        <h2 style={styles.subheading}>9. Changes to this policy</h2>
+        <h2 style={styles.subheading}>9. Canadian users</h2>
+        <p style={styles.text}>
+          If you use Hope Atlas in Canada, we handle your personal information in line with
+          Canada's federal privacy law (PIPEDA) and, for people who live in Quebec, Quebec's
+          privacy law. By using the app and entering your information, you consent to the
+          collection, use and disclosure described in this policy. You can withdraw that
+          consent at any time, as described below.
+        </p>
+        <p style={styles.text}>
+          <strong>Where your information is processed.</strong> Your information is stored and
+          processed outside Canada, including in the United States, by the service providers
+          described in this policy: Supabase for storage, Anthropic for AI features, Resend for
+          email, Twilio for text messages, and Vercel for hosting. We use these providers only
+          to run the app. Information held outside Canada can be accessed by courts and
+          authorities in those countries under their laws. If you live in Quebec, this means
+          your information may be transferred outside Quebec.
+        </p>
+        <p style={styles.text}>
+          <strong>How long we keep it.</strong> We keep the information tied to your session
+          until you delete it, or ask us to delete it.
+        </p>
+        <p style={styles.text}>
+          <strong>Your rights.</strong> You can ask to see the personal information we hold
+          about you, ask us to correct it, and withdraw your consent at any time. Most of this
+          you can do yourself: More → Data & Privacy lets you export or permanently delete
+          everything tied to your session. If you withdraw consent or delete your information,
+          some features may stop working. For anything else, email{" "}
+          <a href="mailto:hello@hopeatlas.co" style={styles.link}>hello@hopeatlas.co</a>.
+        </p>
+        <p style={styles.text}>
+          <strong>Privacy officer.</strong> Sarah Tripp, Founder, is responsible for privacy at
+          Hope Atlas and can be reached at{" "}
+          <a href="mailto:hello@hopeatlas.co" style={styles.link}>hello@hopeatlas.co</a>.
+        </p>
+        <p style={styles.text}>
+          <strong>If something goes wrong.</strong> If a breach of our security safeguards
+          creates a real risk of significant harm to you, we will tell you and the privacy
+          regulator, as the law requires.
+        </p>
+        <p style={styles.text}>
+          <strong>Complaints.</strong> If you are not satisfied with our response, you can
+          contact the{" "}
+          <a href="https://www.priv.gc.ca" target="_blank" rel="noopener noreferrer" style={styles.link}>
+            Office of the Privacy Commissioner of Canada
+          </a>
+          {" "}or, if you live in Quebec, the{" "}
+          <a href="https://www.cai.gouv.qc.ca" target="_blank" rel="noopener noreferrer" style={styles.link}>
+            Commission d'accès à l'information du Québec
+          </a>.
+        </p>
+      </div>
+
+      <div style={styles.section}>
+        <h2 style={styles.subheading}>10. Changes to this policy</h2>
         <p style={styles.text}>
           We may update this privacy policy from time to time. Material changes will be
           reflected by updating the "Last updated" date at the top of this page.
@@ -163,7 +216,7 @@ export default function PrivacyPolicyPage() {
       </div>
 
       <div style={styles.section}>
-        <h2 style={styles.subheading}>10. Contact us</h2>
+        <h2 style={styles.subheading}>11. Contact us</h2>
         <p style={styles.text}>
           If you have questions about this privacy policy or your data, contact us at{" "}
           <a href="mailto:hello@hopeatlas.co" style={styles.link}>hello@hopeatlas.co</a>.
