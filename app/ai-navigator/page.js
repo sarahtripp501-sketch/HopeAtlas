@@ -6,6 +6,10 @@ import { Send, Loader2, Sparkles, Trash2 } from "lucide-react";
 import { supabase, getOrCreateSessionId, getProfile } from "../../lib/supabase";
 import { theme, skyGradient, fonts } from "../../lib/theme";
 
+// Remembers that this person has seen the AI notice. Bump the version if the
+// notice ever changes in a way people should agree to again.
+const NOTICE_KEY = "hopeatlas_ai_notice_v1";
+
 const EXAMPLE_PROMPTS = [
   "Explain my pathology report",
   "Compare my treatment options",
@@ -23,11 +27,25 @@ function AINavigatorInner() {
   const bottomRef = useRef(null);
   const searchParams = useSearchParams();
   const autoAskedRef = useRef(false);
+  // null while we check, then true or false.
+  const [noticeOk, setNoticeOk] = useState(null);
 
   useEffect(() => {
     loadContext();
     loadHistory();
+    try {
+      setNoticeOk(!!localStorage.getItem(NOTICE_KEY));
+    } catch (e) {
+      setNoticeOk(false);
+    }
   }, []);
+
+  function acceptNotice() {
+    try {
+      localStorage.setItem(NOTICE_KEY, new Date().toISOString());
+    } catch (e) {}
+    setNoticeOk(true);
+  }
 
   // If Home linked here with a specific question pre-filled (e.g. from the
   // "Ask your oncologist" suggestions), ask it automatically once the
@@ -35,11 +53,11 @@ function AINavigatorInner() {
   // even if this effect re-runs.
   useEffect(() => {
     const q = searchParams.get("q");
-    if (q && context && !autoAskedRef.current) {
+    if (q && context && noticeOk && !autoAskedRef.current) {
       autoAskedRef.current = true;
       handleAsk(q);
     }
-  }, [context, searchParams]);
+  }, [context, searchParams, noticeOk]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -104,7 +122,7 @@ function AINavigatorInner() {
   }
 
   async function handleAsk(question) {
-    if (!question.trim() || !context) return;
+    if (!question.trim() || !context || !noticeOk) return;
 
     const userMsg = { role: "user", text: question };
     setMessages((prev) => [...prev, userMsg]);
@@ -173,7 +191,39 @@ function AINavigatorInner() {
         Ask about your diagnosis, treatments, biomarkers, or find support resources.
       </p>
 
-      {messages.length === 0 && (
+      {noticeOk === false && (
+        <div style={styles.noticeCard} role="region" aria-labelledby="ai-notice-title">
+          <h2 id="ai-notice-title" style={styles.noticeTitle}>Before you ask</h2>
+          <p style={styles.noticeText}>
+            The AI Navigator uses an AI service (Anthropic's Claude) to answer. To give useful
+            answers, it sends your questions and details from your profile, such as your
+            diagnosis, stage, ZIP code, insurance, treatments and biomarkers, to that service.
+            We don't use your information to train AI models.
+          </p>
+          <p style={styles.noticeText}>
+            Your conversation is saved to your private HopeAtlas session so it's here next time.
+            You can clear it anytime. AI can be wrong, so check anything important with your
+            care team.
+          </p>
+          <p style={styles.noticeText}>
+            By continuing, you agree to this use of your information, as described in our{" "}
+            <a
+              href="/privacy-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={styles.noticeLink}
+            >
+              Privacy Policy
+            </a>
+            .
+          </p>
+          <button type="button" style={styles.noticeButton} onClick={acceptNotice}>
+            I understand, continue
+          </button>
+        </div>
+      )}
+
+      {noticeOk && messages.length === 0 && (
         <div style={styles.examples}>
           {EXAMPLE_PROMPTS.map((p) => (
             <button key={p} style={styles.exampleChip} onClick={() => handleAsk(p)}>
@@ -212,20 +262,28 @@ function AINavigatorInner() {
         <div ref={bottomRef} />
       </div>
 
-      <div style={styles.inputRow}>
-        <input
-          style={styles.input}
-          placeholder="Ask anything about your care..."
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") handleAsk(input);
-          }}
-        />
-        <button style={styles.sendButton} onClick={() => handleAsk(input)} disabled={asking}>
-          <Send size={16} />
-        </button>
-      </div>
+      {noticeOk && (
+        <div style={styles.inputRow}>
+          <input
+            style={styles.input}
+            aria-label="Ask the AI Navigator a question"
+            placeholder="Ask anything about your care..."
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleAsk(input);
+            }}
+          />
+          <button
+            style={styles.sendButton}
+            onClick={() => handleAsk(input)}
+            disabled={asking}
+            aria-label="Send question"
+          >
+            <Send size={16} />
+          </button>
+        </div>
+      )}
 
       <p style={styles.disclaimer}>
         This is general educational information, not medical advice. Talk to your
@@ -394,6 +452,36 @@ const styles = {
     justifyContent: "center",
     cursor: "pointer",
     flexShrink: 0,
+  },
+  noticeCard: {
+    background: "#FFFFFF",
+    border: `1.5px solid ${theme.navy}`,
+    borderRadius: "20px",
+    padding: "18px 16px",
+    marginBottom: "20px",
+  },
+  noticeTitle: {
+    fontFamily: fonts.heading,
+    fontSize: "22px",
+    fontWeight: 600,
+    color: theme.navy,
+    margin: "0 0 10px",
+  },
+  noticeText: { fontSize: "14px", lineHeight: 1.6, color: theme.navy, margin: "0 0 10px" },
+  noticeLink: { color: theme.slate, fontWeight: 600, textDecoration: "underline" },
+  noticeButton: {
+    width: "100%",
+    minHeight: "48px",
+    marginTop: "6px",
+    padding: "10px",
+    borderRadius: "14px",
+    border: "none",
+    background: theme.navy,
+    color: "#FFFFFF",
+    fontSize: "16px",
+    fontWeight: 600,
+    fontFamily: "inherit",
+    cursor: "pointer",
   },
   disclaimer: { fontSize: "12px", color: theme.muted, marginTop: "12px", lineHeight: 1.5 },
   matchLabel: {
