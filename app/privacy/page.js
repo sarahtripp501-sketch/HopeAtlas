@@ -42,8 +42,7 @@ const ALL_TABLES = [
   "suggested_orgs",
 ];
 
-// Tables that are internal bookkeeping, so they stay out of the readable copy
-// (they are still in the backup file).
+// Tables that are internal bookkeeping, so they stay out of the readable copy.
 const HIDE_IN_READABLE = ["match_cache", "seen_alerts", "preferences", "connected_account_interest"];
 
 const TABLE_TITLES = {
@@ -97,7 +96,6 @@ function buildReadableText(result) {
   lines.push("Exported " + new Date().toLocaleString());
   lines.push("");
   lines.push("This is a readable copy of the information saved to your HopeAtlas session.");
-  lines.push("The .json file that came with it holds the same information in a technical format.");
 
   for (const table of ALL_TABLES) {
     if (HIDE_IN_READABLE.includes(table)) continue;
@@ -156,10 +154,7 @@ export default function PrivacyPage() {
     const readable = new File([buildReadableText(result)], "My HopeAtlas data.txt", {
       type: "text/plain",
     });
-    const backup = new File([JSON.stringify(result, null, 2)], "HopeAtlas data backup.json", {
-      type: "application/json",
-    });
-    const files = [readable, backup];
+    const files = [readable];
 
     // Inside the iPhone app a normal download link does nothing, so open the
     // share sheet instead (Save to Files, AirDrop, Mail...). On the website
@@ -235,9 +230,9 @@ export default function PrivacyPage() {
         <div style={styles.sectionLabel}>Export my data</div>
         <div style={styles.card}>
           <p style={styles.cardText}>
-            Get a readable copy of everything tied to your session, plus a backup file in a technical
-            format. Since there's no login, this is the only real backup if you ever lose access to
-            this app, browser or device — worth doing every so often.
+            Get a readable copy of everything tied to your session. Since there's no login, this is
+            the only real backup if you ever lose access to this app, browser or device — worth
+            doing every so often.
           </p>
           <button style={styles.exportButton} onClick={handleExport} disabled={exporting}>
             <Download size={15} style={{ marginRight: "8px" }} />
