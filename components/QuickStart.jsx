@@ -11,6 +11,11 @@ import {
   CalendarDays,
   MessageCircle,
   Users,
+  User,
+  Compass,
+  Lock,
+  Check,
+  ArrowRight,
   Loader2,
 } from "lucide-react";
 import { getOrCreateSessionId, saveProfile } from "../lib/supabase";
@@ -22,9 +27,8 @@ import { theme, skyGradient, fonts } from "../lib/theme";
 const DISMISS_KEY = "hopeatlas_welcome_dismissed";
 
 const ROLES = [
-  { key: "patient", label: "I'm the patient", sub: "I'm navigating my own diagnosis" },
-  { key: "caregiver", label: "I'm a caregiver", sub: "I'm supporting someone I care about" },
-  { key: "exploring", label: "I'm just exploring", sub: "I want to look around first" },
+  { key: "patient", label: "Myself", sub: "I am the patient", Icon: User },
+  { key: "caregiver", label: "Someone else", sub: "I am the caregiver", Icon: Users },
 ];
 
 // Shortcuts for the most common types. These must match CANCER_TYPES exactly.
@@ -140,9 +144,10 @@ export default function QuickStart() {
     ? CANCER_TYPES.filter((t) => typeMatchesQuery(t, trimmed)).slice(0, 8)
     : [];
 
-  function pickRole(key) {
-    setRole(key);
-    setStep(1);
+  function goNext() {
+    // Step 1 needs a choice before moving on.
+    if (step === 0 && !role) return;
+    setStep(step + 1);
   }
 
   function pickDiagnosis(value) {
@@ -178,12 +183,12 @@ export default function QuickStart() {
   }
 
   const headings = [
-    "Welcome to HopeAtlas",
+    "Who are you here for?",
     "What type of cancer?",
     "What would help most right now?",
   ];
   const subs = [
-    "Three quick questions, then we'll take you straight to something useful.",
+    "Choose one to personalize your experience.",
     "Pick the closest match. You can change it anytime.",
     "Choose one to start. Everything else is a tap away later.",
   ];
@@ -197,72 +202,141 @@ export default function QuickStart() {
         aria-labelledby="quickstart-title"
       >
         <div style={styles.topRow}>
-          {step > 0 ? (
-            <button
-              type="button"
-              style={styles.iconButton}
-              onClick={() => setStep(step - 1)}
-              aria-label="Back"
-            >
-              <ChevronLeft size={22} />
-            </button>
-          ) : (
-            <span style={styles.iconSpacer} />
-          )}
-          <div style={styles.dots} aria-hidden="true">
-            {[0, 1, 2].map((i) => (
-              <span
-                key={i}
-                style={{
-                  ...styles.dot,
-                  background: i <= step ? theme.navy : theme.track,
-                }}
-              />
-            ))}
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-pin.png" alt="HopeAtlas" height={44} style={styles.mark} />
           <button
             type="button"
             style={styles.iconButton}
             onClick={close}
             aria-label="Close and skip"
           >
-            <X size={20} />
+            <X size={22} />
           </button>
         </div>
 
-        {step === 0 && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src="/logo-pin.png" alt="" height={55} style={styles.mark} />
+        <div style={styles.bars} aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <span
+              key={i}
+              style={{ ...styles.bar, background: i <= step ? theme.navy : "#FFFFFF" }}
+            />
+          ))}
+        </div>
+        <span style={styles.srOnly}>Step {step + 1} of 3</span>
+
+        {step > 0 && (
+          <button
+            type="button"
+            style={styles.backButton}
+            onClick={() => setStep(step - 1)}
+          >
+            <ChevronLeft size={20} />
+            Back
+          </button>
         )}
 
-        <div style={styles.eyebrow}>Step {step + 1} of 3</div>
         <h2 id="quickstart-title" ref={headingRef} tabIndex={-1} style={styles.heading}>
           {headings[step]}
         </h2>
         <p style={styles.sub}>{subs[step]}</p>
 
-        {/* Step 1: patient or caregiver */}
+        {/* Step 1: who is this for */}
         {step === 0 && (
-          <div style={styles.optionList}>
-            {ROLES.map((r) => (
-              <button
-                key={r.key}
-                type="button"
-                style={styles.option}
-                onClick={() => pickRole(r.key)}
-              >
-                <span style={styles.optionText}>
-                  <span style={styles.optionLabel}>{r.label}</span>
-                  <span style={styles.optionSub}>{r.sub}</span>
+          <div role="radiogroup" aria-labelledby="quickstart-title" style={styles.roleArea}>
+            <div style={styles.cardRow}>
+              {ROLES.map((r) => {
+                const on = role === r.key;
+                return (
+                  <button
+                    key={r.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    style={{
+                      ...styles.roleCard,
+                      background: on ? theme.navy : "#FFFFFF",
+                      color: on ? "#FFFFFF" : theme.navy,
+                      borderColor: on ? theme.navy : "#FFFFFF",
+                    }}
+                    onClick={() => setRole(r.key)}
+                  >
+                    <span
+                      style={{
+                        ...styles.radioDot,
+                        background: on ? theme.gold : "transparent",
+                        borderColor: on ? theme.gold : theme.navy,
+                      }}
+                      aria-hidden="true"
+                    >
+                      {on && <Check size={16} color={theme.navy} strokeWidth={3} />}
+                    </span>
+                    <r.Icon
+                      size={56}
+                      strokeWidth={1.6}
+                      color={on ? theme.gold : theme.navy}
+                      aria-hidden="true"
+                    />
+                    <span style={styles.roleText}>
+                      <span style={styles.roleLabel}>{r.label}</span>
+                      <span style={{ ...styles.roleSub, color: on ? theme.track : theme.muted }}>
+                        {r.sub}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              role="radio"
+              aria-checked={role === "exploring"}
+              style={{
+                ...styles.exploreRow,
+                background: role === "exploring" ? theme.navy : "#FFFFFF",
+                color: role === "exploring" ? "#FFFFFF" : theme.navy,
+                borderColor: role === "exploring" ? theme.navy : "#FFFFFF",
+              }}
+              onClick={() => setRole("exploring")}
+            >
+              <Compass
+                size={34}
+                strokeWidth={1.6}
+                color={role === "exploring" ? theme.gold : theme.navy}
+                aria-hidden="true"
+              />
+              <span style={styles.roleText}>
+                <span style={styles.exploreLabel}>Just exploring</span>
+                <span
+                  style={{
+                    ...styles.roleSub,
+                    color: role === "exploring" ? theme.track : theme.muted,
+                  }}
+                >
+                  I'm here to look around
                 </span>
-              </button>
-            ))}
+              </span>
+              <span
+                style={{
+                  ...styles.radioDot,
+                  position: "static",
+                  flexShrink: 0,
+                  background: role === "exploring" ? theme.gold : "transparent",
+                  borderColor: role === "exploring" ? theme.gold : theme.navy,
+                }}
+                aria-hidden="true"
+              >
+                {role === "exploring" && (
+                  <Check size={16} color={theme.navy} strokeWidth={3} />
+                )}
+              </span>
+            </button>
           </div>
         )}
 
         {/* Step 2: cancer type */}
         {step === 1 && (
-          <div>
+          <div style={styles.stepArea}>
             <label style={styles.searchWrap}>
               <span style={styles.srOnly}>Search cancer types</span>
               <Search size={18} color={theme.muted} style={styles.searchIcon} />
@@ -325,7 +399,7 @@ export default function QuickStart() {
 
         {/* Step 3: what they need first */}
         {step === 2 && (
-          <div style={styles.optionList}>
+          <div style={{ ...styles.optionList, ...styles.stepArea }}>
             {NEEDS.map((n) => (
               <button
                 key={n.key}
@@ -347,14 +421,28 @@ export default function QuickStart() {
           </div>
         )}
 
-        <button type="button" style={styles.skip} onClick={close}>
-          Skip for now
-        </button>
+        <div style={styles.footer}>
+          <p style={styles.privacy}>
+            <Lock size={14} aria-hidden="true" />
+            Your answers are never shown publicly.
+          </p>
 
-        <p style={styles.privacy}>
-          Your answers are only used to tailor what you see, and they are never shown
-          publicly. You can add more details later, whenever it's useful.
-        </p>
+          {step === 0 && (
+            <button
+              type="button"
+              style={{ ...styles.continueButton, opacity: role ? 1 : 0.5 }}
+              onClick={goNext}
+              aria-disabled={!role}
+            >
+              Continue
+              <ArrowRight size={22} aria-hidden="true" />
+            </button>
+          )}
+
+          <button type="button" style={styles.skip} onClick={close}>
+            Skip for now
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -374,16 +462,29 @@ const styles = {
   sheet: {
     maxWidth: "480px",
     margin: "0 auto",
-    padding: "12px 20px 32px",
+    padding: "8px 20px 20px",
     fontFamily: fonts.body,
     color: theme.navy,
     boxSizing: "border-box",
+    // Fill the screen so the buttons sit at the bottom instead of leaving a
+    // big empty gap under the content.
+    minHeight: "calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))",
+    display: "flex",
+    flexDirection: "column",
   },
   topRow: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: "8px",
+    marginBottom: "10px",
+  },
+  mark: {
+    display: "block",
+    height: "44px",
+    width: "auto",
+    // The logo file has a white background. Multiplying it with the page colour
+    // makes the white disappear, so the pin sits cleanly on the gradient.
+    mixBlendMode: "multiply",
   },
   iconButton: {
     width: "44px",
@@ -397,36 +498,113 @@ const styles = {
     color: theme.navy,
     borderRadius: "12px",
   },
-  iconSpacer: { width: "44px", height: "44px", display: "block" },
-  dots: { display: "flex", gap: "8px", alignItems: "center" },
-  dot: { width: "28px", height: "6px", borderRadius: "3px", display: "block" },
-  mark: {
-    display: "block",
-    margin: "4px auto 12px",
-    height: "55px",
-    width: "auto",
-    // The logo file has a white background. Multiplying it with the page colour
-    // makes the white disappear, so the pin sits cleanly on the gradient.
-    mixBlendMode: "multiply",
-  },
-  eyebrow: {
-    fontSize: "12px",
-    fontWeight: 600,
-    letterSpacing: "0.06em",
-    textTransform: "uppercase",
+  bars: { display: "flex", gap: "8px", marginBottom: "6px" },
+  bar: { flex: 1, height: "5px", borderRadius: "3px", display: "block" },
+  backButton: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "2px",
+    alignSelf: "flex-start",
+    minHeight: "44px",
+    padding: "8px 8px 8px 0",
+    background: "none",
+    border: "none",
     color: theme.slate,
-    marginTop: "8px",
+    fontFamily: "inherit",
+    fontSize: "15px",
+    fontWeight: 600,
+    cursor: "pointer",
   },
   heading: {
     fontFamily: fonts.heading,
     fontWeight: 600,
-    fontSize: "28px",
-    lineHeight: 1.2,
-    margin: "6px 0 8px",
+    fontSize: "34px",
+    lineHeight: 1.15,
+    margin: "20px 0 10px",
     color: theme.navy,
     outline: "none",
   },
-  sub: { fontSize: "15px", color: theme.muted, lineHeight: 1.55, margin: "0 0 20px" },
+  sub: { fontSize: "16px", color: theme.muted, lineHeight: 1.5, margin: "0 0 24px" },
+  stepArea: { flex: 1 },
+  roleArea: { flex: 1, display: "flex", flexDirection: "column", gap: "12px" },
+  cardRow: { display: "flex", gap: "12px" },
+  roleCard: {
+    position: "relative",
+    flex: 1,
+    minHeight: "210px",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    padding: "16px 14px 16px",
+    textAlign: "left",
+    border: "2px solid #FFFFFF",
+    borderRadius: "20px",
+    cursor: "pointer",
+    fontFamily: "inherit",
+    boxSizing: "border-box",
+    boxShadow: "0 2px 10px rgba(28, 43, 72, 0.08)",
+  },
+  radioDot: {
+    position: "absolute",
+    top: "12px",
+    right: "12px",
+    width: "26px",
+    height: "26px",
+    borderRadius: "50%",
+    border: "2px solid",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    boxSizing: "border-box",
+  },
+  roleText: { display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 },
+  roleLabel: {
+    fontFamily: fonts.heading,
+    fontWeight: 600,
+    fontSize: "24px",
+    lineHeight: 1.1,
+  },
+  roleSub: { fontSize: "14px", lineHeight: 1.4 },
+  exploreRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: "14px",
+    width: "100%",
+    minHeight: "76px",
+    padding: "12px 16px",
+    textAlign: "left",
+    border: "2px solid #FFFFFF",
+    borderRadius: "20px",
+    cursor: "pointer",
+    fontFamily: "inherit",
+    boxSizing: "border-box",
+    boxShadow: "0 2px 10px rgba(28, 43, 72, 0.08)",
+  },
+  exploreLabel: {
+    fontFamily: fonts.heading,
+    fontWeight: 600,
+    fontSize: "20px",
+    lineHeight: 1.15,
+  },
+  footer: { marginTop: "auto", paddingTop: "24px" },
+  continueButton: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    width: "100%",
+    minHeight: "56px",
+    padding: "14px 22px",
+    background: theme.navy,
+    color: "#FFFFFF",
+    border: "none",
+    borderRadius: "16px",
+    fontFamily: "inherit",
+    fontSize: "18px",
+    fontWeight: 600,
+    cursor: "pointer",
+    boxSizing: "border-box",
+  },
   optionList: { display: "flex", flexDirection: "column", gap: "10px" },
   option: {
     display: "flex",
@@ -543,23 +721,26 @@ const styles = {
   },
   skip: {
     display: "block",
-    margin: "20px auto 0",
+    margin: "8px auto 0",
     minHeight: "44px",
     padding: "10px 16px",
     background: "none",
     border: "none",
-    color: theme.muted,
+    color: theme.navy,
     fontFamily: "inherit",
-    fontSize: "14px",
+    fontSize: "16px",
     fontWeight: 600,
-    textDecoration: "underline",
     cursor: "pointer",
   },
   privacy: {
-    fontSize: "12px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "6px",
+    fontSize: "13px",
     color: theme.muted,
-    lineHeight: 1.6,
+    lineHeight: 1.5,
     textAlign: "center",
-    margin: "4px 0 0",
+    margin: "0 0 14px",
   },
 };
