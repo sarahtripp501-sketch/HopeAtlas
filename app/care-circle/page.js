@@ -8,6 +8,7 @@ import {
 import { supabase, getOrCreateSessionId, getAccessToken } from "../../lib/supabase";
 import { sendCareUpdateEmails } from "../actions/sendCareUpdateEmail";
 import { sendInviteEmail } from "../actions/sendInviteEmail";
+import { sendHelpRequestEmails } from "../actions/sendHelpRequestEmail";
 import { theme, skyGradient, fonts } from "../../lib/theme";
 
 const TEMPLATES = [
@@ -381,6 +382,14 @@ export default function CareCirclePage() {
       status: "open",
     });
     if (error) return console.error(error);
+
+    // Let the people in the Care Circle know there's a new request. The
+    // server looks up who to email from your signed-in session.
+    const accessToken = await getAccessToken();
+    sendHelpRequestEmails({ accessToken, title: finalTitle, origin: window.location.origin }).catch((err) =>
+      console.error("Help request email failed:", err)
+    );
+
     setShowAskForm(false);
     setAskText("");
     setAskDate("");
