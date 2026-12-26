@@ -133,7 +133,7 @@ export default function AlertsPage() {
           <p style={styles.smsConsentText}>
             By checking this box, you agree to receive text messages from Hope Atlas at the
             phone number on your profile, including alerts from your Care Circle and updates
-            on your applications. Message frequency varies, up to about 1 message per day.
+            on your applications. Message frequency varies with your reminders, up to about 5 messages per day.
             Message and data rates may apply. Reply STOP at any time to unsubscribe, or HELP
             for help. View our{" "}
             <a href="/terms" style={styles.prefsLink}>Terms of Service</a> and{" "}
