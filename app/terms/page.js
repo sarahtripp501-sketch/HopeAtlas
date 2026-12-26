@@ -6,7 +6,7 @@ export default function TermsPage() {
   return (
     <div style={styles.page}>
       <h1 style={styles.heading}>Terms of Service</h1>
-      <p style={styles.updated}>Last updated: August 1, 2026</p>
+      <p style={styles.updated}>Last updated: December 25, 2026</p>
 
       <p style={styles.text}>
         These Terms of Service ("Terms") govern your use of Hope Atlas (the "app," "we," "our").
@@ -23,8 +23,9 @@ export default function TermsPage() {
           share selected information with people you invite to your Care Circle.
         </p>
         <p style={styles.text}>
-          Hope Atlas does not require an account. Each visit is tied to an anonymous session
-          stored on your device, as described in our{" "}
+          Hope Atlas does not require an account. Your information is tied to an anonymous
+          session on the device or browser you use, and the iPhone app and the website each
+          keep their own session, as described in our{" "}
           <a href="/privacy-policy" style={styles.link}>Privacy Policy</a>.
         </p>
       </div>
@@ -67,7 +68,32 @@ export default function TermsPage() {
       </div>
 
       <div style={styles.section}>
-        <h2 style={styles.subheading}>5. Third-party organizations, resources, and links</h2>
+        <h2 style={styles.subheading}>5. Text and email notifications</h2>
+        <p style={styles.text}>
+          If you turn on Text notifications under Alerts &amp; Notifications, Hope Atlas will send
+          text messages to the phone number in your profile. These are reminders and alerts:
+          medication and symptom reminders, reminders to save a copy of your information, and
+          alerts when someone in your Care Circle replies or offers to help. Agreeing to receive
+          texts is not a condition of using Hope Atlas.
+        </p>
+        <p style={styles.text}>
+          Message frequency varies with your reminders, up to about 5 messages per day. Message
+          and data rates may apply. Reply STOP at any time to unsubscribe, or HELP for help. You
+          can also turn text notifications off in Alerts &amp; Notifications, or contact us at{" "}
+          <a href="mailto:hello@hopeatlas.co" style={styles.link}>hello@hopeatlas.co</a>.
+        </p>
+        <p style={styles.text}>
+          Text messages do not name your medications, but they can appear on your lock screen, so
+          consider who can see your phone. We do not sell your phone number or share it for
+          marketing; it is shared only with our text-message provider, Twilio, to deliver your
+          messages. See our{" "}
+          <a href="/privacy-policy" style={styles.link}>Privacy Policy</a> for details. Email
+          notifications can be turned off in the same place.
+        </p>
+      </div>
+
+      <div style={styles.section}>
+        <h2 style={styles.subheading}>6. Third-party organizations, resources, and links</h2>
         <p style={styles.text}>
           Hope Atlas surfaces information about and links to third-party organizations, clinical
           trials, grants, and other resources, some of which may be identified with AI
@@ -79,7 +105,7 @@ export default function TermsPage() {
       </div>
 
       <div style={styles.section}>
-        <h2 style={styles.subheading}>6. Acceptable use</h2>
+        <h2 style={styles.subheading}>7. Acceptable use</h2>
         <p style={styles.text}>
           You agree not to use Hope Atlas to: violate any law; upload content that isn't yours to
           share or that infringes someone else's rights; attempt to access another person's data
@@ -90,7 +116,7 @@ export default function TermsPage() {
       </div>
 
       <div style={styles.section}>
-        <h2 style={styles.subheading}>7. No warranty</h2>
+        <h2 style={styles.subheading}>8. No warranty</h2>
         <p style={styles.text}>
           Hope Atlas is provided "as is" and "as available," without warranties of any kind,
           whether express or implied. We do not guarantee that the app will be uninterrupted,
@@ -100,7 +126,7 @@ export default function TermsPage() {
       </div>
 
       <div style={styles.section}>
-        <h2 style={styles.subheading}>8. Limitation of liability</h2>
+        <h2 style={styles.subheading}>9. Limitation of liability</h2>
         <p style={styles.text}>
           To the fullest extent permitted by law, Hope Atlas and its creator are not liable for
           any indirect, incidental, or consequential damages arising from your use of the app,
@@ -110,7 +136,7 @@ export default function TermsPage() {
       </div>
 
       <div style={styles.section}>
-        <h2 style={styles.subheading}>9. Changes to the app and these Terms</h2>
+        <h2 style={styles.subheading}>10. Changes to the app and these Terms</h2>
         <p style={styles.text}>
           We may update, change, or discontinue features of Hope Atlas at any time. We may also
           update these Terms from time to time; material changes will be reflected by updating
@@ -120,7 +146,7 @@ export default function TermsPage() {
       </div>
 
       <div style={styles.section}>
-        <h2 style={styles.subheading}>10. Contact us</h2>
+        <h2 style={styles.subheading}>11. Contact us</h2>
         <p style={styles.text}>
           If you have questions about these Terms, contact us at{" "}
           <a href="mailto:hello@hopeatlas.co" style={styles.link}>hello@hopeatlas.co</a>.
