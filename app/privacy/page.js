@@ -184,10 +184,52 @@ export default function PrivacyPage() {
     setExporting(false);
   }
 
+  // Removes every uploaded document from storage — both the ones listed in
+  // the documents table and anything else sitting in this person's own
+  // folder (for example, files a Care Circle member uploaded). Deleting
+  // database rows alone would leave the actual files behind.
+  async function deleteUploadedFiles(sessionId) {
+    try {
+      const bucket = supabase.storage.from("documents");
+      const paths = new Set();
+
+      const { data: docs } = await supabase
+        .from("documents")
+        .select("file_path")
+        .eq("session_id", sessionId);
+      (docs || []).forEach((d) => {
+        if (d.file_path) paths.add(d.file_path);
+      });
+
+      const pageSize = 100;
+      let offset = 0;
+      while (true) {
+        const { data: files, error } = await bucket.list(sessionId, { limit: pageSize, offset });
+        if (error || !files || files.length === 0) break;
+        files.forEach((f) => {
+          if (f.name) paths.add(`${sessionId}/${f.name}`);
+        });
+        if (files.length < pageSize) break;
+        offset += pageSize;
+      }
+
+      const all = Array.from(paths);
+      for (let i = 0; i < all.length; i += 100) {
+        const { error } = await bucket.remove(all.slice(i, i + 100));
+        if (error) console.error("Failed to remove uploaded files", error);
+      }
+    } catch (err) {
+      console.error("Failed to delete uploaded files", err);
+    }
+  }
+
   async function handleDelete() {
     if (confirmText !== "DELETE") return;
     setDeleting(true);
     const sessionId = await getOrCreateSessionId();
+
+    // Files first, while the documents table still lists them.
+    await deleteUploadedFiles(sessionId);
 
     for (const table of ALL_TABLES) {
       try {
