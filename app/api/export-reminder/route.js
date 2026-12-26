@@ -51,11 +51,14 @@ export async function GET(request) {
       try {
         const result = await notifyPatient({
           sessionId,
-          subject: "A gentle reminder to back up your Hope Atlas data",
+          subject: "A gentle reminder to save a copy of your Hope Atlas information",
+          // Hope Atlas keeps your information on its servers under an
+          // anonymous session, tied to the device or browser you use it on.
+          // A saved copy is a good backup, and it's the only way to carry
+          // your information to a different device or browser.
           message:
-            "Since Hope Atlas doesn't use a login, your information only lives in this browser. " +
-            "It's worth exporting a backup every so often, just in case — you can do that anytime " +
-            "from Data & Privacy in Settings.",
+            "It's been a while since you saved a copy of your Hope Atlas information. " +
+            "You can download a readable copy anytime from Data & Privacy in the app.",
         });
         if (result.emailSent || result.textSent) {
           await supabaseAdmin
@@ -72,6 +75,6 @@ export async function GET(request) {
     return NextResponse.json({ success: true, reminded, checked: sessionIds.length });
   } catch (error) {
     console.error("Export reminder cron error:", error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Something went wrong." }, { status: 500 });
   }
 }

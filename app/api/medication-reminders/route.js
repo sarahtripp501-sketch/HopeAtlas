@@ -50,7 +50,11 @@ export async function GET(request) {
         await notifyPatient({
           sessionId: med.session_id,
           subject: `Time for ${med.name}`,
+          // The email names the medication. The text message doesn't —
+          // texts show up on lock screens and are the easiest thing for
+          // someone else to glance at.
           message: `Reminder: it's time for your dose of ${med.name}.`,
+          textMessage: "Reminder: it's time for one of your medications. Open Hope Atlas to see which.",
         });
         reminded++;
       } catch (err) {
@@ -61,6 +65,6 @@ export async function GET(request) {
     return NextResponse.json({ success: true, reminded, checked: medications?.length || 0 });
   } catch (error) {
     console.error("Medication reminder cron error:", error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Something went wrong." }, { status: 500 });
   }
 }
