@@ -5,7 +5,7 @@ import {
   Plus, X, Pencil, Trash2, Copy, Check, Heart, Users, Stethoscope, Car,
   ShieldAlert, ClipboardList, Calendar, Pill, StickyNote, FileText, MessageSquareHeart,
 } from "lucide-react";
-import { supabase, getOrCreateSessionId } from "../../lib/supabase";
+import { supabase, getOrCreateSessionId, getAccessToken } from "../../lib/supabase";
 import { sendCareUpdateEmails } from "../actions/sendCareUpdateEmail";
 import { sendInviteEmail } from "../actions/sendInviteEmail";
 import { theme, skyGradient, fonts } from "../../lib/theme";
@@ -318,8 +318,8 @@ export default function CareCirclePage() {
       // Auto-send the invite link, rather than making the patient copy and
       // send it themselves — only for brand-new members with an email on file.
       if (email) {
-        const shareUrl = `${window.location.origin}/family/${shareToken}`;
-        sendInviteEmail({ name, email, shareUrl }).catch((err) =>
+        const accessToken = await getAccessToken();
+        sendInviteEmail({ accessToken, shareToken, origin: window.location.origin }).catch((err) =>
           console.error("Invite email failed:", err)
         );
       }
@@ -426,19 +426,10 @@ export default function CareCirclePage() {
     });
     if (error) return console.error(error);
 
-    // Email everyone in the Care Circle who has opted into updates
-    const now = new Date();
-    const recipients = members
-      .filter(
-        (m) =>
-          m.view_updates &&
-          m.email &&
-          !m.revoked &&
-          (!m.expires_at || new Date(m.expires_at) >= now)
-      )
-      .map((m) => ({ name: m.name, email: m.email }));
-
-    sendCareUpdateEmails({ recipients, message: text, category }).catch((err) =>
+    // Email everyone in the Care Circle who has opted into updates. The
+    // server looks up the recipients itself from your signed-in session.
+    const accessToken = await getAccessToken();
+    sendCareUpdateEmails({ accessToken, message: text, category }).catch((err) =>
       console.error("Update email notification failed:", err)
     );
 
