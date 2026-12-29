@@ -6,7 +6,7 @@ export default function PrivacyPolicyPage() {
   return (
     <div style={styles.page}>
       <h1 style={styles.heading}>Privacy Policy</h1>
-      <p style={styles.updated}>Last updated: December 24, 2026</p>
+      <p style={styles.updated}>Last updated: December 28, 2026</p>
 
       <p style={styles.text}>
         Hope Atlas ("we," "our," or "the app") helps people navigate a cancer diagnosis by
@@ -35,6 +35,14 @@ export default function PrivacyPolicyPage() {
           <li style={styles.listItem}>Your questions and AI Navigator's answers, saved so your conversation history is available the next time you visit. You can clear this at any time from the AI Navigator page</li>
           <li style={styles.listItem}>Feedback, ratings, and issue reports you submit</li>
         </ul>
+        <p style={styles.text}>
+          If you join the launch list on our website (hopeatlas.co), we collect your email
+          address, the date you signed up, and the wording of the consent you agreed to. We use
+          it only to send you one email when the app launches. It is not linked to any health
+          information, and you can ask us to remove it at any time by emailing{" "}
+          <a href="mailto:hello@hopeatlas.co" style={styles.link}>hello@hopeatlas.co</a>. The
+          website itself does not use advertising or analytics trackers.
+        </p>
       </div>
 
       <div style={styles.section}>
