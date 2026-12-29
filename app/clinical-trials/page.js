@@ -6,6 +6,32 @@ import { supabase, getOrCreateSessionId, getProfile, getAccessToken } from "../.
 import ReportIssueButton from "../../components/ReportIssueButton";
 import { theme, skyGradient, fonts } from "../../lib/theme";
 
+// Biomarkers and genetic variants typed on the profile page also count, even if
+// they haven't been added to the Biomarkers & Genetic Testing list yet.
+function splitMarkers(text) {
+  return String(text || "")
+    .split(/[,;\n]+/)
+    .map((s) => s.trim().slice(0, 80))
+    .filter(Boolean)
+    .slice(0, 20);
+}
+
+function mergeBiomarkers(listRows, profile) {
+  const merged = (listRows || []).map((b) => ({ name: b.name, status: b.status || "" }));
+  const have = new Set(merged.map((b) => String(b.name || "").trim().toLowerCase()));
+  [...splitMarkers(profile?.biomarkers), ...splitMarkers(profile?.genetic_variants)].forEach((name) => {
+    const key = name.toLowerCase();
+    if (have.has(key)) return;
+    have.add(key);
+    merged.push({ name, status: "Status not specified" });
+  });
+  return merged;
+}
+
+function formatBiomarker(b) {
+  return b.status ? `${b.name}: ${b.status}` : b.name;
+}
+
 const STATUS_OPTIONS = [
   "Contacted coordinator",
   "Waiting for screening",
@@ -50,12 +76,13 @@ export default function ClinicalTrialsPage() {
     ]);
 
     setProfile(profileData);
-    setBiomarkers((bioRes.data || []).map((b) => `${b.name}: ${b.status}`));
+    const allBiomarkers = mergeBiomarkers(bioRes.data, profileData);
+    setBiomarkers(allBiomarkers);
     setTreatments((txRes.data || []).map((t) => t.name));
     setSaved(savedRes.data || []);
     setApplications(appRes.data || []);
 
-    await runMatch(profileData, bioRes.data || [], txRes.data || [], sessionId, false);
+    await runMatch(profileData, allBiomarkers, txRes.data || [], sessionId, false);
   }
 
   async function runMatch(profileData, bioData, txData, sessionId, forceRefresh) {
@@ -73,7 +100,7 @@ export default function ClinicalTrialsPage() {
           forceRefresh,
           cancerType: profileData?.diagnosis || "",
           stage: profileData?.stage || "",
-          biomarkers: (bioData || []).map((b) => `${b.name}: ${b.status}`),
+          biomarkers: (bioData || []).map(formatBiomarker),
           currentTreatment: profileData?.current_treatment || "",
           previousTreatments: (txData || []).filter((t) => t.treatment_stage === "Completed").map((t) => t.name),
           zip: profileData?.zip_code || "",
@@ -90,10 +117,7 @@ export default function ClinicalTrialsPage() {
 
   async function handleRefreshMatches() {
     const sessionId = await getOrCreateSessionId();
-    const bioData = biomarkers.map((b) => {
-      const [name, status] = b.split(": ");
-      return { name, status };
-    });
+    const bioData = biomarkers;
     const txData = treatments.map((name) => ({ name }));
     await runMatch(profile, bioData, txData, sessionId, true);
   }

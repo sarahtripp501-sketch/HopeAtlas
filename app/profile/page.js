@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { User, Loader2 } from "lucide-react";
-import { getOrCreateSessionId, getProfile, saveProfile } from "../../lib/supabase";
+import { supabase, getOrCreateSessionId, getProfile, saveProfile } from "../../lib/supabase";
 import { CANCER_TYPES, typeMatchesQuery } from "../../lib/cancerTypesList";
 import { theme, skyGradient, fonts } from "../../lib/theme";
 
@@ -66,6 +66,62 @@ const SECTIONS = [
 ];
 
 const ALL_KEYS = Object.keys(FIELDS);
+
+// Split what the person typed ("HER2-positive, ER-positive") into separate items.
+function splitMarkers(text) {
+  return String(text || "")
+    .split(/[,;\n]+/)
+    .map((s) => s.trim().slice(0, 80))
+    .filter(Boolean)
+    .slice(0, 20);
+}
+
+// Copy the Biomarkers and Genetic Variants typed on the profile into the
+// Biomarkers & Genetic Testing list, so they show up there (and in Trials,
+// the Care Summary and AI Navigator). Anything already in the list is skipped,
+// and nothing is ever removed from it.
+async function syncMarkersToList(sessionId, form) {
+  try {
+    const wanted = [
+      ...splitMarkers(form.biomarkers).map((name) => ({
+        name,
+        notes: "Added from your profile",
+      })),
+      ...splitMarkers(form.genetic_variants).map((name) => ({
+        name,
+        notes: "Genetic variant, added from your profile",
+      })),
+    ];
+    if (wanted.length === 0) return;
+
+    const { data, error } = await supabase
+      .from("biomarkers")
+      .select("name")
+      .eq("session_id", sessionId);
+    if (error) throw error;
+
+    const have = new Set((data || []).map((b) => String(b.name || "").trim().toLowerCase()));
+    const rows = [];
+    wanted.forEach((w) => {
+      const key = w.name.toLowerCase();
+      if (have.has(key)) return;
+      have.add(key);
+      rows.push({
+        session_id: sessionId,
+        name: w.name,
+        status: "Status not specified",
+        notes: w.notes,
+      });
+    });
+    if (rows.length === 0) return;
+
+    const { error: insertError } = await supabase.from("biomarkers").insert(rows);
+    if (insertError) throw insertError;
+  } catch (err) {
+    // The profile itself already saved, so don't show an error for this.
+    console.error("Couldn't copy biomarkers to the list:", err);
+  }
+}
 
 function DiagnosisField({ value, onChange }) {
   const [query, setQuery] = useState(value || "");
@@ -187,6 +243,7 @@ export default function ProfilePage() {
         toSave[key] = form[key] || "";
       });
       await saveProfile(sessionId, toSave);
+      await syncMarkersToList(sessionId, toSave);
       setStatus({ state: "success", message: "Profile saved." });
     } catch (err) {
       setStatus({ state: "error", message: "Couldn't save right now. Try again." });
