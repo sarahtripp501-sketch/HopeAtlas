@@ -12,23 +12,28 @@ function normalizePhone(raw) {
   return digits.slice(-10);
 }
 
+// The address Twilio calls must match what is saved in the Twilio Console
+// (Messaging Service > Integration), because it is part of the signature.
+// Both addresses are accepted so the console can be switched from the www
+// address to the app address without a gap in which STOP replies stop being
+// honored. Once the console points at the app address, the www entry can be
+// deleted.
+const ALLOWED_WEBHOOK_URLS = [
+  "https://app.hopeatlas.co/api/twilio-inbound",
+  "https://www.hopeatlas.co/api/twilio-inbound",
+];
+
 export async function POST(request) {
   const rawBody = await request.text();
   const params = new URLSearchParams(rawBody);
 
   // Verify this request genuinely came from Twilio, not someone spoofing a
   // fake STOP reply to silently disable a stranger's notifications.
-  // This URL must exactly match what's configured in Twilio Console's
-  // Messaging Service webhook setting — confirmed to be the www version.
   const signature = request.headers.get("x-twilio-signature");
-  const url = "https://www.hopeatlas.co/api/twilio-inbound";
   const paramsObject = Object.fromEntries(params.entries());
 
-  const isValid = twilio.validateRequest(
-    process.env.TWILIO_AUTH_TOKEN,
-    signature,
-    url,
-    paramsObject
+  const isValid = ALLOWED_WEBHOOK_URLS.some((url) =>
+    twilio.validateRequest(process.env.TWILIO_AUTH_TOKEN, signature, url, paramsObject)
   );
 
   if (!isValid) {
