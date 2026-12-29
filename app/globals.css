@@ -122,3 +122,10 @@ body.reduce-motion * {
   animation: none !important;
   scroll-behavior: auto !important;
 }
+/* iPhone zooms in on any text box smaller than 16px and can get stuck zoomed.
+   Keeping every form field at 16px stops that, without turning off pinch-zoom. */
+input,
+select,
+textarea {
+  font-size: 16px !important;
+}
